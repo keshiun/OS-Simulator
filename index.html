@@ -1,1 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作業系統創意模擬器 - 成果首頁</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .card-tag {
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+        .card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.4rem;
+        }
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+        .btn-enter {
+            display: inline-block;
+            text-align: center;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-enter:hover {
+            background: #1d4ed8;
+        }
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
 
+<div class="container">
+    <div class="header">
+        <h1>🖥️ 作業系統創意模擬器</h1>
+        <p>Operating System Lab — 請選擇欲測試的模擬器功能</p>
+    </div>
+
+    <div class="grid">
+        <!-- Task 1 卡片 -->
+        <div class="card">
+            <div>
+                <span class="card-tag">Task 1</span>
+                <h2>CPU 排程模擬器</h2>
+                <p>支援 FCFS、SJF（非搶先）與 Round Robin 演算法，提供 Arrival/Burst Time 參數自訂與動態甘特圖（Gantt Chart）繪製。</p>
+            </div>
+            <a href="task1/index.html" class="btn-enter">進入模擬器 →</a>
+        </div>
+
+        <!-- Task 2 卡片 -->
+        <div class="card">
+            <div>
+                <span class="card-tag">Task 2</span>
+                <h2>程序同步模擬器</h2>
+                <p>模擬多 Thread 步進執行 LOAD/ADD/STORE，比較無鎖模式下的 Lost Update 與啟用 Mutex 互斥鎖的正確同步結果。</p>
+            </div>
+            <a href="task2/index.html" class="btn-enter">進入模擬器 →</a>
+        </div>
+
+        <!-- Task 3 卡片 -->
+        <div class="card">
+            <div>
+                <span class="card-tag">Task 3</span>
+                <h2>頁面置換模擬器</h2>
+                <p>自訂頁面存取序列與 Frame 數量，觀察 FIFO 與 LRU 頁面置換演算法過程，並統計 Page Hit 與 Page Fault 次數。</p>
+            </div>
+            <a href="task3/index.html" class="btn-enter">進入模擬器 →</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>OS-Simulator-Project | 發布於 GitHub Pages</p>
+    </div>
+</div>
+
+</body>
+</html>
