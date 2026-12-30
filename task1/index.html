@@ -1,1 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 1 - CPU 排程模擬器</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        a.btn-back {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: bold;
+            padding: 8px 16px;
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        a.btn-back:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .btn-run {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn-run:hover {
+            opacity: 0.9;
+        }
+        /* 甘特圖樣式 */
+        .gantt-chart {
+            display: flex;
+            margin: 20px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            overflow-x: auto;
+            background: #f1f5f9;
+        }
+        .gantt-block {
+            padding: 15px 5px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            min-width: 40px;
+            border-right: 1px solid white;
+            box-sizing: border-box;
+            position: relative;
+        }
+        .gantt-time {
+            position: absolute;
+            bottom: -22px;
+            right: -10px;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: normal;
+        }
+        .result-stats {
+            margin-top: 30px;
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
 
+<div class="container">
+    <div class="header">
+        <h2>Task 1: CPU 排程模擬器</h2>
+        <a href="../index.html" class="btn-back">← 返回首頁</a>
+    </div>
+
+    <!-- 演算法選擇區 -->
+    <div class="form-group">
+        <label for="algorithm">排程演算法 (Algorithm)：</label>
+        <select id="algorithm" onchange="toggleQuantumInput()">
+            <option value="FCFS">FCFS (先到先服務)</option>
+            <option value="SJF">SJF (短工作優先 - 非搶先)</option>
+            <option value="RR">Round Robin (輪轉排程)</option>
+        </select>
+    </div>
+
+    <!-- RR Time Quantum 輸入框 -->
+    <div class="form-group" id="quantum-group" style="display: none;">
+        <label for="quantum">Time Quantum (時間單元)：</label>
+        <input type="number" id="quantum" value="2" min="1">
+    </div>
+
+    <!-- Process 輸入區 -->
+    <div class="form-group">
+        <label for="process-input">程序參數 (格式：Arrival Time, Burst Time 逗號隔開，每行一個 Process)：</label>
+        <textarea id="process-input" rows="5" style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--border);" placeholder="例如：
+0, 5
+1, 3
+2, 8">0, 5
+1, 3
+2, 8</textarea>
+    </div>
+
+    <button class="btn-run" onclick="runSimulation()">開始模擬與繪製 Gantt Chart</button>
+
+    <!-- 結果展示區 -->
+    <div id="output-area" style="display:none; margin-top:30px;">
+        <h3>Gantt Chart (甘特圖)</h3>
+        <div id="gantt-chart" class="gantt-chart"></div>
+        <div style="height: 25px;"></div>
+
+        <div class="result-stats">
+            <h3>計算結果統計</h3>
+            <p><strong>平均 Waiting Time (平均等待時間)：</strong> <span id="avg-wt">0</span></p>
+            <p><strong>平均 Turnaround Time (平均周轉時間)：</strong> <span id="avg-tat">0</span></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 控制是否顯示 Time Quantum 輸入框
+    function toggleQuantumInput() {
+        const algo = document.getElementById('algorithm').value;
+        document.getElementById('quantum-group').style.display = (algo === 'RR') ? 'block' : 'none';
+    }
+
+    // 色彩盤，用於甘特圖不同 Process 的顏色區分
+    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
+
+    // 模擬主邏輯
+    function runSimulation() {
+        const algo = document.getElementById('algorithm').value;
+        const inputText = document.getElementById('process-input').value.trim();
+        const lines = inputText.split('\n');
+
+        // 類似 C++ struct Process { int id, at, bt, remaining_bt, wt, tat, completion_time; };
+        let processes = [];
+        let idCounter = 1;
+
+        for (let line of lines) {
+            if (!line.trim()) continue;
+            let parts = line.split(',');
+            if (parts.length >= 2) {
+                let at = parseInt(parts.trim());
+                let bt = parseInt(parts[1].trim());
+                if (!isNaN(at) && !isNaN(bt)) {
+                    processes.push({
+                        id: 'P' + idCounter++,
+                        at: at,
+                        bt: bt,
+                        remaining_bt: bt,
+                        wt: 0,
+                        tat: 0,
+                        completion_time: 0
+                    });
+                }
+            }
+        }
+
+        if (processes.length === 0) {
+            alert("請輸入有效的程序參數！");
+            return;
+        }
+
+        let scheduleLog = []; // 紀錄甘特圖區塊 [{id, startTime, endTime}]
+
+        if (algo === 'FCFS') {
+            runFCFS(processes, scheduleLog);
+        } else if (algo === 'SJF') {
+            runSJF(processes, scheduleLog);
+        } else if (algo === 'RR') {
+            let q = parseInt(document.getElementById('quantum').value) || 2;
+            runRR(processes, scheduleLog, q);
+        }
+
+        renderResults(processes, scheduleLog);
+    }
+
+    // 1. FCFS (先到先服務) - C++ logic style
+    function runFCFS(procs, log) {
+        // 依 Arrival Time 排序 (類似 C++ std::sort)
+        procs.sort((a, b) => a.at - b.at);
+        let currentTime = 0;
+
+        for (let p of procs) {
+            if (currentTime < p.at) {
+                currentTime = p.at;
+            }
+            let startTime = currentTime;
+            currentTime += p.bt;
+            p.completion_time = currentTime;
+            p.tat = p.completion_time - p.at;
+            p.wt = p.tat - p.bt;
+
+            log.push({ id: p.id, startTime: startTime, endTime: currentTime });
+        }
+    }
+
+    // 2. SJF (短工作優先 - 非搶先) - C++ logic style
+    function runSJF(procs, log) {
+        let currentTime = 0;
+        let completed = 0;
+        let n = procs.length;
+        let isCompleted = new Array(n).fill(false);
+
+        while (completed < n) {
+            let idx = -1;
+            let minBt = Infinity;
+
+            for (let i = 0; i < n; i++) {
+                if (procs[i].at <= currentTime && !isCompleted[i]) {
+                    if (procs[i].bt < minBt) {
+                        minBt = procs[i].bt;
+                        idx = i;
+                    }
+                }
+            }
+
+            if (idx !== -1) {
+                let p = procs[idx];
+                let startTime = currentTime;
+                currentTime += p.bt;
+                p.completion_time = currentTime;
+                p.tat = p.completion_time - p.at;
+                p.wt = p.tat - p.bt;
+                isCompleted[idx] = true;
+                completed++;
+
+                log.push({ id: p.id, startTime: startTime, endTime: currentTime });
+            } else {
+                currentTime++; // CPU 空轉
+            }
+        }
+    }
+
+    // 3. RR (Round Robin) - C++ logic style with queue
+    function runRR(procs, log, quantum) {
+        procs.sort((a, b) => a.at - b.at);
+        let currentTime = 0;
+        let queue = [];
+        let visited = new Array(procs.length).fill(false);
+        let completed = 0;
+        let n = procs.length;
+
+        // 將第一個到達的放入 Ready Queue
+        if (n > 0) {
+            currentTime = procs.at;
+            queue.push(0);
+            visited = true;
+        }
+
+        while (queue.length > 0) {
+            let idx = queue.shift(); // Similar to q.front(); q.pop();
+            let p = procs[idx];
+            let execTime = Math.min(p.remaining_bt, quantum);
+
+            let startTime = currentTime;
+            currentTime += execTime;
+            p.remaining_bt -= execTime;
+
+            log.push({ id: p.id, startTime: startTime, endTime: currentTime });
+
+            // 檢查執行期間是否有新到的 Process，加入 Queue
+            for (let i = 0; i < n; i++) {
+                if (!visited[i] && procs[i].at <= currentTime) {
+                    queue.push(i);
+                    visited[i] = true;
+                }
+            }
+
+            if (p.remaining_bt > 0) {
+                queue.push(idx); // 未完繼續排隊
+            } else {
+                p.completion_time = currentTime;
+                p.tat = p.completion_time - p.at;
+                p.wt = p.tat - p.bt;
+                completed++;
+            }
+
+            // 若 Queue 空了但還有沒到達的 Process
+            if (queue.length === 0 && completed < n) {
+                for (let i = 0; i < n; i++) {
+                    if (!visited[i]) {
+                        currentTime = procs[i].at;
+                        queue.push(i);
+                        visited[i] = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // 渲染甘特圖與計算結果
+    function renderResults(procs, log) {
+        const chartDiv = document.getElementById('gantt-chart');
+        chartDiv.innerHTML = '';
+
+        log.forEach((block, index) => {
+            let duration = block.endTime - block.startTime;
+            let pNum = parseInt(block.id.replace('P', '')) || 1;
+            let color = colors[(pNum - 1) % colors.length];
+
+            let blockDiv = document.createElement('div');
+            blockDiv.className = 'gantt-block';
+            blockDiv.style.flex = duration;
+            blockDiv.style.backgroundColor = color;
+            blockDiv.innerHTML = block.id + `<span class="gantt-time">${block.endTime}</span>`;
+
+            // 第一個區塊補上起始時間 0
+            if (index === 0) {
+                let startSpan = document.createElement('span');
+                startSpan.className = 'gantt-time';
+                startSpan.style.left = '0px';
+                startSpan.style.right = 'auto';
+                startSpan.innerText = block.startTime;
+                blockDiv.appendChild(startSpan);
+            }
+
+            chartDiv.appendChild(blockDiv);
+        });
+
+        // 計算平均 Waiting Time 與 Turnaround Time
+        let totalWT = procs.reduce((sum, p) => sum + p.wt, 0);
+        let totalTAT = procs.reduce((sum, p) => sum + p.tat, 0);
+        
+        document.getElementById('avg-wt').innerText = (totalWT / procs.length).toFixed(2);
+        document.getElementById('avg-tat').innerText = (totalTAT / procs.length).toFixed(2);
+
+        document.getElementById('output-area').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
