@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -198,19 +197,19 @@
     window.onload = function() { renderProcessTable(); updateQuizPrompt(); };
 
     function loadPreset(type) {
-        if (type === 1) { // Convoy Effect 護航效應
+        if (type === 1) {
             processes = [
                 { id: 'P1', at: 0, bt: 12, priority: 2 },
                 { id: 'P2', at: 1, bt: 2, priority: 1 },
                 { id: 'P3', at: 2, bt: 2, priority: 3 }
             ];
-        } else if (type === 2) { // Priority & SJF
+        } else if (type === 2) {
             processes = [
                 { id: 'P1', at: 0, bt: 8, priority: 4 },
                 { id: 'P2', at: 1, bt: 3, priority: 1 },
                 { id: 'P3', at: 2, bt: 1, priority: 2 }
             ];
-        } else if (type === 3) { // Round Robin
+        } else if (type === 3) {
             processes = [
                 { id: 'P1', at: 0, bt: 5, priority: 2 },
                 { id: 'P2', at: 1, bt: 3, priority: 1 },
@@ -280,8 +279,8 @@
     function updateOSBadge(algo, result) {
         const badgeBox = document.getElementById('os-scenario-badge');
         let html = '';
-        if (algo === 'FCFS' && result.procs.length > 1 && result.procs.bt >= 8) {
-            html = `<div class="os-badge badge-warning">⚠️ 觸發 OS 情境：<strong>護航效應 (Convoy Effect)</strong>！長進程 ${result.procs.id} (Burst=${result.procs.bt}) 在前，導致後方短進程等待時間暴增。</div>`;
+        if (algo === 'FCFS' && result.procs.length > 1 && result.procs[0].bt >= 8) {
+            html = `<div class="os-badge badge-warning">⚠️ 觸發 OS 情境：<strong>護航效應 (Convoy Effect)</strong>！長進程 ${result.procs[0].id} (Burst=${result.procs[0].bt}) 在前，導致後方短進程等待時間暴增。</div>`;
         } else if (algo === 'SJF') {
             html = `<div class="os-badge badge-success">✨ OS 排程理論：<strong>SJF 能證明給出最小的平均等待時間 (Optimal Avg Waiting Time)</strong>。</div>`;
         } else if (algo === 'PRIORITY') {
@@ -312,19 +311,25 @@
 
         if (algo === 'FCFS') {
             procs.sort((a, b) => a.at - b.at);
-            procs.forEach(p => {
+            let done = new Array(n).fill(false);
+            procs.forEach((p, procIdx) => {
                 if (time < p.at) {
                     blocks.push({ id: 'IDLE', start: time, end: p.at });
-                    while (time < p.at) { timeSteps.push({ time: time, running: 'IDLE', queue: [] }); time++; }
+                    while (time < p.at) {
+                        let qList = procs.filter((x, i) => x.at <= time && !done[i]).map(x => `${x.id}(P:${x.priority})`);
+                        timeSteps.push({ time: time, running: 'IDLE', queue: qList });
+                        time++;
+                    }
                 }
                 let st = time;
                 while (time < st + p.bt) {
-                    // 🌟 修復 1：移除 && x.at > st，讓最早到達正在等待的進程也能正確顯示在 Ready Queue 中
-                    let qList = procs.filter(x => x.at <= time && x.id !== p.id && x.completionTime === 0).map(x => `${x.id}(P:${x.priority})`);
+                    // 🌟 修復 1：改用索引 (i !== procIdx) 與完成狀態 (!done[i]) 篩選，徹底避免 PID 重複或誤濾問題
+                    let qList = procs.filter((x, i) => x.at <= time && !done[i] && i !== procIdx).map(x => `${x.id}(P:${x.priority})`);
                     timeSteps.push({ time: time, running: p.id, queue: qList });
                     time++;
                 }
                 p.completionTime = time; p.tat = p.completionTime - p.at; p.wt = p.tat - p.bt;
+                done[procIdx] = true;
                 blocks.push({ id: p.id, start: st, end: time, priority: p.priority });
             });
         } 
@@ -347,7 +352,6 @@
                     done[idx] = true; completed++;
                     blocks.push({ id: p.id, start: st, end: time, priority: p.priority });
                 } else {
-                    // 🌟 修復 2：SJF / Priority 遇到空檔時，正確建立或延伸甘特圖的 IDLE 區塊
                     if (blocks.length > 0 && blocks[blocks.length - 1].id === 'IDLE') {
                         blocks[blocks.length - 1].end = time + 1;
                     } else {
@@ -361,7 +365,14 @@
         else if (algo === 'RR') {
             procs.sort((a, b) => a.at - b.at);
             let queue = [], visited = new Array(n).fill(false);
-            for (let i = 0; i < n; i++) { if (procs[i].at <= time && !visited[i]) { queue.push(i); visited[i] = true; } }
+
+            // 🌟 修復 2：先掃描 time=0 到達的進程
+            for (let i = 0; i < n; i++) { 
+                if (procs[i].at <= time && !visited[i]) { 
+                    queue.push(i); 
+                    visited[i] = true; 
+                } 
+            }
 
             while (completed < n) {
                 if (queue.length === 0) {
@@ -372,21 +383,47 @@
                     if (nextIdx !== -1) {
                         let idleEnd = procs[nextIdx].at;
                         blocks.push({ id: 'IDLE', start: time, end: idleEnd });
-                        while (time < idleEnd) { timeSteps.push({ time: time, running: 'IDLE', queue: [] }); time++; }
-                        queue.push(nextIdx); visited[nextIdx] = true;
+                        while (time < idleEnd) { 
+                            timeSteps.push({ time: time, running: 'IDLE', queue: [] }); 
+                            time++; 
+                            for (let i = 0; i < n; i++) {
+                                if (!visited[i] && procs[i].at <= time) { queue.push(i); visited[i] = true; }
+                            }
+                        }
                     } else break;
                 }
-                let idx = queue.shift(), p = procs[idx], exec = Math.min(p.remBT, quantum), st = time;
-                for (let step = 0; step < exec; step++) {
-                    timeSteps.push({ time: time, running: p.id, queue: queue.map(i => `${procs[i].id}(P:${procs[i].priority})`) });
-                    time++; p.remBT--;
-                    for (let i = 0; i < n; i++) {
-                        if (!visited[i] && procs[i].at <= time) { queue.push(i); visited[i] = true; }
+
+                if (queue.length > 0) {
+                    let idx = queue.shift(), p = procs[idx], exec = Math.min(p.remBT, quantum), st = time;
+                    for (let step = 0; step < exec; step++) {
+                        // 精準記錄當下時間點 tick 的狀態
+                        timeSteps.push({ 
+                            time: time, 
+                            running: p.id, 
+                            queue: queue.map(i => `${procs[i].id}(P:${procs[i].priority})`) 
+                        });
+                        time++; 
+                        p.remBT--;
+
+                        // 即時將此時間點抵達的新進程納入 Ready Queue
+                        for (let i = 0; i < n; i++) {
+                            if (!visited[i] && procs[i].at <= time) { 
+                                queue.push(i); 
+                                visited[i] = true; 
+                            }
+                        }
+                    }
+                    blocks.push({ id: p.id, start: st, end: time, priority: p.priority });
+                    
+                    if (p.remBT > 0) {
+                        queue.push(idx); // 未完成者放回隊尾（在剛抵達的新進程之後）
+                    } else { 
+                        p.completionTime = time; 
+                        p.tat = p.completionTime - p.at; 
+                        p.wt = p.tat - p.bt; 
+                        completed++; 
                     }
                 }
-                blocks.push({ id: p.id, start: st, end: time, priority: p.priority });
-                if (p.remBT > 0) queue.push(idx);
-                else { p.completionTime = time; p.tat = p.completionTime - p.at; p.wt = p.tat - p.bt; completed++; }
             }
         }
         let totalWT = procs.reduce((s, p) => s + p.wt, 0);
@@ -542,4 +579,3 @@
 </script>
 </body>
 </html>
-```
