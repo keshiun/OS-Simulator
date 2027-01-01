@@ -11,6 +11,7 @@
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
+            --purple: #8b5cf6;
             --bg: #f8fafc;
             --card-bg: #ffffff;
             --text: #0f172a;
@@ -23,11 +24,12 @@
         .btn-back:hover { background: var(--primary); color: white; }
         .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
         
-        .btn { padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn { padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 0.9rem; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-success { background: var(--success); color: white; }
         .btn-danger { background: var(--danger); color: white; }
+        .btn-purple { background: var(--purple); color: white; }
         .btn-secondary { background: #64748b; color: white; }
         .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
         .btn-preset:hover { background: #cbd5e1; }
@@ -45,14 +47,10 @@
         .hit-cell { background: #dcfce7; color: #15803d; }
         .fault-cell { background: #fee2e2; color: #b91c1c; }
 
-        /* 教學置換原因提示卡片 */
         .reason-card { background: #ffffff; border: 2px dashed var(--primary); border-radius: 10px; padding: 14px 18px; margin-top: 18px; line-height: 1.6; }
 
-        .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-top: 30px; }
-        .quiz-feedback { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; line-height: 1.6; }
-        .quiz-correct { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-        .quiz-wrong { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-        .solution-box { margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #94a3b8; display: none; }
+        .challenge-card { background: #fff; border: 2px solid var(--purple); border-radius: 12px; padding: 20px; margin-top: 20px; }
+        .choice-btn-group { display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap; }
     </style>
 </head>
 <body>
@@ -92,11 +90,29 @@
         </div>
 
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-primary" onclick="initSimulation()">🚀 開始模擬與動畫</button>
+            <button class="btn btn-primary" onclick="initSimulation()">🚀 自動播放狀態矩陣</button>
+            <button class="btn btn-purple" onclick="startMemoryManagerChallenge()">🎮 換你當 Memory Manager！(淘汰頁面親自選)</button>
         </div>
     </div>
 
-    <!-- 2. 展示區 -->
+    <!-- 2. 挑戰模式卡片 (Challenge Section) -->
+    <div class="section-card" id="challenge-section" style="display: none;">
+        <h3 style="color: var(--purple);">🎮 換你當 Memory Manager！ (淘汰頁面親自選)</h3>
+        <p>目前演算法：<strong><span id="chal-algo-title" style="color:var(--purple);"></span></strong> | 請求頁面步驟：<strong><span id="chal-step-title" style="color:var(--primary); font-size:1.2rem;"></span></strong></p>
+
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+            <strong>🖼️ 當前記憶體 Frame 狀態：</strong>
+            <div id="chal-frames-display" style="display:flex; gap:15px; margin-top:10px;"></div>
+        </div>
+
+        <div class="challenge-card">
+            <h4 id="chal-action-prompt" style="margin:0 0 10px 0;"></h4>
+            <div id="chal-choices-group" class="choice-btn-group"></div>
+            <div id="chal-feedback-msg" style="margin-top:15px; font-weight:bold; font-size:1.05rem;"></div>
+        </div>
+    </div>
+
+    <!-- 3. 自動展示區 -->
     <div class="section-card" id="output-section" style="display: none;">
         <h3>2. 頁面框架狀態矩陣與 Page Fault / Hit 統計</h3>
         
@@ -117,7 +133,7 @@
             <div><strong>缺頁率 (Fault Rate)：</strong> <strong id="fault-rate" style="color:var(--primary); font-size:1.5rem;">0%</strong></div>
         </div>
 
-        <!-- 🌟 教學置換原因說明面板 -->
+        <!-- 教學置換原因說明面板 -->
         <div class="reason-card">
             <strong>💡 本步驟 OS 置換機制解析 (Replacement Reason)：</strong>
             <div id="step-reason-box" style="margin-top: 5px; font-size: 0.98rem; color: #1e293b;">-</div>
@@ -129,7 +145,7 @@
         </div>
     </div>
 
-    <!-- 3. 連動測驗 -->
+    <!-- 4. 連動測驗 -->
     <div class="quiz-card">
         <h3>💡 數據連動測驗與分步診斷</h3>
         <p id="quiz-question-text" style="font-size:1.05rem;">正在讀取上方頁面序列...</p>
@@ -148,6 +164,12 @@
     let stepsHistory = [];
     let currentStepIdx = 0;
     let timer = null;
+
+    // 挑戰模式狀態
+    let chalStepIdx = 0;
+    let chalFrames = [];
+    let chalFifoQueue = [];
+    let chalLruHistory = [];
 
     window.onload = function() { onConfigChange(); };
 
@@ -176,12 +198,12 @@
 
     function onConfigChange() {
         if (timer) { clearInterval(timer); timer = null; }
-        // 🌟 修復問題四：同步重置按鈕文字為「▶️ 自動播放」
         const playBtn = document.getElementById('btn-play');
         if (playBtn) playBtn.innerText = '▶️ 自動播放';
 
         stepsHistory = [];
         document.getElementById('output-section').style.display = 'none';
+        document.getElementById('challenge-section').style.display = 'none';
         document.getElementById('quiz-feedback-box').style.display = 'none';
 
         const algo = document.getElementById('algo').value;
@@ -189,7 +211,7 @@
         const pages = parseRefString();
 
         if (pages === null) {
-            document.getElementById('quiz-question-text').innerHTML = `<span style="color:red; font-weight:bold;">⚠️ 請在上方輸入有效的頁面參考序列（例: 1, 2, 3, 4，僅能包含非負整數與逗號）！</span>`;
+            document.getElementById('quiz-question-text').innerHTML = `<span style="color:red; font-weight:bold;">⚠️ 請在上方輸入有效的頁面參考序列（僅能包含非負整數與逗號）！</span>`;
             return;
         }
 
@@ -221,9 +243,170 @@
         stepsHistory = generatePageSteps(algo, frameNum, pages);
         currentStepIdx = stepsHistory.length - 1;
 
+        document.getElementById('challenge-section').style.display = 'none';
         document.getElementById('output-section').style.display = 'block';
         updateOSBadge(algo, frameNum, pages, stepsHistory);
         resetPlay();
+    }
+
+    /* 🎮 換你當 Memory Manager 挑戰模式 */
+    function startMemoryManagerChallenge() {
+        const frameNum = Number(document.getElementById('frame-count').value);
+        if (!Number.isInteger(frameNum) || frameNum < 1 || frameNum > 6) {
+            alert("⚠️ 頁面框數量 (Page Frames) 必須介於 1 到 6 之整數！");
+            return;
+        }
+        const pages = parseRefString();
+        if (pages === null) {
+            alert("⚠️ 請先輸入正確的頁面序列！");
+            return;
+        }
+
+        document.getElementById('output-section').style.display = 'none';
+        document.getElementById('challenge-section').style.display = 'block';
+        document.getElementById('chal-algo-title').innerText = document.getElementById('algo').value;
+
+        chalStepIdx = 0;
+        chalFrames = [];
+        chalFifoQueue = [];
+        chalLruHistory = [];
+
+        renderChallengeStep();
+    }
+
+    // 🌟 修復挑戰模式：只負責無副作用 (Side-effect free) 視圖渲染！
+    function renderChallengeStep() {
+        const algo = document.getElementById('algo').value;
+        const frameNum = Number(document.getElementById('frame-count').value);
+        const pages = parseRefString();
+
+        if (chalStepIdx >= pages.length) {
+            document.getElementById('chal-step-title').innerText = `全部完成！`;
+            document.getElementById('chal-frames-display').innerHTML = `<span style="color:var(--success); font-weight:bold; font-size:1.2rem;">🎉 太強了！你已經成功完成所有頁面的 Memory 置換管理挑戰！</span>`;
+            document.getElementById('chal-action-prompt').innerText = `🎉 挑戰結束！`;
+            document.getElementById('chal-choices-group').innerHTML = `<button class="btn btn-success" onclick="startMemoryManagerChallenge()">🔄 再次挑戰</button>`;
+            document.getElementById('chal-feedback-msg').innerText = '';
+            return;
+        }
+
+        let currentPage = pages[chalStepIdx];
+        document.getElementById('chal-step-title').innerText = `第 ${chalStepIdx + 1} / ${pages.length} 步 ➔ 請求 Page ${currentPage}`;
+
+        let framesHtml = '';
+        for (let f = 0; f < frameNum; f++) {
+            let val = chalFrames[f] !== undefined ? chalFrames[f] : '空';
+            framesHtml += `<div style="border:2px solid var(--primary); padding:10px 18px; border-radius:8px; font-weight:bold; background:${val==='空'?'#f1f5f9':'#e0f2fe'};">Frame ${f+1}: <span style="font-size:1.3rem; color:var(--primary);">${val}</span></div>`;
+        }
+        document.getElementById('chal-frames-display').innerHTML = framesHtml;
+
+        const promptEl = document.getElementById('chal-action-prompt');
+        const choiceGroup = document.getElementById('chal-choices-group');
+        const feedbackEl = document.getElementById('chal-feedback-msg');
+        choiceGroup.innerHTML = '';
+        feedbackEl.innerText = '';
+
+        let isHit = chalFrames.includes(currentPage);
+        let isFull = chalFrames.length === frameNum;
+
+        if (isHit) {
+            promptEl.innerHTML = `🟢 <strong>Page Hit！</strong> 頁面 <span style="color:var(--success); font-size:1.2rem;">${currentPage}</span> 已在 Memory 中，直接讀取。`;
+            let btn = document.createElement('button');
+            btn.className = 'btn btn-primary';
+            btn.innerText = '➡️ 下一步';
+            btn.onclick = () => advanceNonFaultStep(currentPage, 'HIT');
+            choiceGroup.appendChild(btn);
+        } else if (!isFull) {
+            promptEl.innerHTML = `🟡 <strong>Page Fault (尚有空位)！</strong> 頁面 <span style="color:var(--danger); font-size:1.2rem;">${currentPage}</span> 不在 Memory 中，但 Memory 尚有空 Frame，直接載入。`;
+            let btn = document.createElement('button');
+            btn.className = 'btn btn-primary';
+            btn.innerText = '➡️ 下一步';
+            btn.onclick = () => advanceNonFaultStep(currentPage, 'LOAD');
+            choiceGroup.appendChild(btn);
+        } else {
+            promptEl.innerHTML = `🔴 <strong>Page Fault (記憶體已滿)！</strong> 頁面 <span style="color:var(--danger); font-size:1.2rem;">${currentPage}</span> 觸發置換！根據 <strong>${algo}</strong> 規則，請選擇你要淘汰哪一個 Page？`;
+            
+            chalFrames.forEach(pageInFrame => {
+                let btn = document.createElement('button');
+                btn.className = 'btn btn-danger';
+                btn.style.fontSize = '1.05rem';
+                btn.innerText = `淘汰 Page ${pageInFrame}`;
+                btn.onclick = () => handleMemoryUserChoice(pageInFrame, currentPage, algo, frameNum, pages);
+                choiceGroup.appendChild(btn);
+            });
+        }
+    }
+
+    // 🌟 在按下「下一步」時才更新記憶體狀態
+    function advanceNonFaultStep(currentPage, type) {
+        const algo = document.getElementById('algo').value;
+        if (type === 'HIT') {
+            if (algo === 'LRU') {
+                chalLruHistory = chalLruHistory.filter(p => p !== currentPage);
+                chalLruHistory.push(currentPage);
+            }
+        } else if (type === 'LOAD') {
+            chalFrames.push(currentPage);
+            chalFifoQueue.push(currentPage);
+            chalLruHistory.push(currentPage);
+        }
+        chalStepIdx++;
+        renderChallengeStep();
+    }
+
+    function handleMemoryUserChoice(userChosenPage, newPage, algo, frameNum, pages) {
+        const feedbackEl = document.getElementById('chal-feedback-msg');
+        let victim = -1;
+
+        if (algo === 'FIFO') {
+            victim = chalFifoQueue[0];
+        } else if (algo === 'LRU') {
+            victim = chalLruHistory[0];
+        } else if (algo === 'OPT') {
+            let future = pages.slice(chalStepIdx + 1);
+            let maxDist = -1;
+            let victimPage = chalFrames[0];
+            chalFrames.forEach(f => {
+                let nextUse = future.indexOf(f);
+                if (nextUse === -1) {
+                    if (maxDist !== Infinity) { maxDist = Infinity; victimPage = f; }
+                } else if (nextUse > maxDist) {
+                    maxDist = nextUse; victimPage = f;
+                }
+            });
+            victim = victimPage;
+        }
+
+        // 🌟 修復挑戰選錯邏輯：答錯時僅跳提示並保持 Frame 不變！
+        if (userChosenPage !== victim) {
+            feedbackEl.style.color = 'var(--danger)';
+            let reason = '';
+            if (algo === 'FIFO') reason = `因為 Page ${victim} 是最早進入 Memory 的頁面！`;
+            else if (algo === 'LRU') reason = `因為 Page ${victim} 是最近最久沒有被存取的頁面！`;
+            else if (algo === 'OPT') reason = `因為 Page ${victim} 在未來最久之後才會再被使用！`;
+            
+            feedbackEl.innerHTML = `❌ <strong>答錯囉！</strong> 根據 ${algo} 原則，應該淘汰 Page <strong>${victim}</strong>，而不是你選擇的 Page ${userChosenPage}。<br>💡 原理解析：${reason}`;
+            return;
+        }
+
+        // 答對了！推進狀態
+        let idx = chalFrames.indexOf(victim);
+        chalFrames[idx] = newPage;
+
+        if (algo === 'FIFO') {
+            chalFifoQueue.shift();
+            chalFifoQueue.push(newPage);
+        } else if (algo === 'LRU') {
+            chalLruHistory.shift();
+            chalLruHistory.push(newPage);
+        }
+
+        feedbackEl.style.color = 'var(--success)';
+        feedbackEl.innerHTML = `🎉 <strong>完全答對！</strong> 成功淘汰 Page ${userChosenPage} 並載入 Page ${newPage}！`;
+        
+        setTimeout(() => {
+            chalStepIdx++;
+            renderChallengeStep();
+        }, 1000);
     }
 
     function updateOSBadge(algo, frames, pages, steps) {
@@ -288,13 +471,9 @@
                         frames.forEach(f => {
                             let nextUse = future.indexOf(f);
                             if (nextUse === -1) {
-                                if (maxDist !== Infinity) {
-                                    maxDist = Infinity;
-                                    victimPage = f;
-                                }
+                                if (maxDist !== Infinity) { maxDist = Infinity; victimPage = f; }
                             } else if (nextUse > maxDist) {
-                                maxDist = nextUse;
-                                victimPage = f;
+                                maxDist = nextUse; victimPage = f;
                             }
                         });
                         victim = victimPage;
@@ -336,7 +515,6 @@
         let rate = ((lastStep.faultCount / visibleSteps.length) * 100).toFixed(1);
         document.getElementById('fault-rate').innerText = `${rate}%`;
 
-        // 🌟 即時渲染置換原因
         document.getElementById('step-reason-box').innerHTML = lastStep.reason;
 
         const table = document.getElementById('page-matrix-table');
@@ -384,8 +562,16 @@
             }, 800);
         }
     }
-    function stepNext() { if (currentStepIdx < stepsHistory.length - 1) { currentStepIdx++; renderStep(); } }
-    function stepPrev() { if (currentStepIdx > 0) { currentStepIdx--; renderStep(); } }
+    
+    // 🌟 修復問題四：手動點擊 stepNext 與 stepPrev 時先暫停計時器，防範競態問題
+    function stepNext() { 
+        if (timer) { clearInterval(timer); timer = null; document.getElementById('btn-play').innerText = '▶️ 自動播放'; }
+        if (currentStepIdx < stepsHistory.length - 1) { currentStepIdx++; renderStep(); } 
+    }
+    function stepPrev() { 
+        if (timer) { clearInterval(timer); timer = null; document.getElementById('btn-play').innerText = '▶️ 自動播放'; }
+        if (currentStepIdx > 0) { currentStepIdx--; renderStep(); } 
+    }
     function resetPlay() { if (timer) clearInterval(timer); timer = null; currentStepIdx = 0; document.getElementById('btn-play').innerText = '▶️ 自動播放'; renderStep(); }
 
     function evaluateUserAnswer() {
