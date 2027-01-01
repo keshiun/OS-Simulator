@@ -3,267 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task 3 - 頁面置換模擬器</title>
+    <title>Task 3 - 頁面置換模擬器與測驗</title>
     <style>
-        :root {
-            --primary: #2563eb;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #0f172a;
-            --border: #e2e8f0;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 950px;
-            margin: 0 auto;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--border);
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-        }
-        a.btn-back {
-            text-decoration: none;
-            color: var(--primary);
-            font-weight: bold;
-            padding: 8px 16px;
-            border: 1px solid var(--primary);
-            border-radius: 6px;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        input, select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
-        .btn-run {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            width: 100%;
-            font-size: 1rem;
-        }
-        .table-responsive {
-            overflow-x: auto;
-            margin-top: 25px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: center;
-        }
-        th, td {
-            border: 1px solid var(--border);
-            padding: 10px;
-            min-width: 45px;
-        }
-        th {
-            background: #f1f5f9;
-        }
-        .hit {
-            background-color: #dcfce7;
-            color: #166534;
-            font-weight: bold;
-        }
-        .fault {
-            background-color: #fee2e2;
-            color: #991b1b;
-            font-weight: bold;
-        }
-        .stats-box {
-            display: flex;
-            gap: 20px;
-            margin-top: 25px;
-            background: #eff6ff;
-            padding: 20px;
-            border-radius: 8px;
-            border-left: 4px solid var(--primary);
-        }
+        :root { --primary: #2563eb; --bg: #f8fafc; }
+        body { font-family: system-ui, sans-serif; background: var(--bg); padding: 20px; }
+        .container { max-width: 950px; margin: 0 auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; }
+        .btn-back { text-decoration: none; color: var(--primary); font-weight: bold; border: 1px solid var(--primary); padding: 6px 12px; border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; text-align: center; }
+        th, td { border: 1px solid #cbd5e1; padding: 10px; }
+        .hit { background: #dcfce7; color: #15803d; font-weight: bold; }
+        .fault { background: #fee2e2; color: #b91c1c; font-weight: bold; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; background: var(--primary); color: white; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="header">
-        <h2>Task 3: 頁面置換模擬器 (Page Replacement)</h2>
+        <h2> Task 3: 頁面置換模擬器 (FIFO & LRU)</h2>
         <a href="../index.html" class="btn-back">← 返回首頁</a>
     </div>
 
-    <div class="form-group">
-        <label for="algo">頁面置換演算法：</label>
-        <select id="algo">
-            <option value="FIFO">FIFO (先進先出)</option>
-            <option value="LRU">LRU (最近最少使用)</option>
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label for="frames">Memory Frame 數量：</label>
-        <input type="number" id="frames" value="3" min="1" max="8">
-    </div>
-
-    <div class="form-group">
-        <label for="ref-string">Reference String (存取序列，以逗號隔開)：</label>
-        <input type="text" id="ref-string" value="7, 0, 1, 2, 0, 3, 0, 4, 2, 3">
-    </div>
-
-    <button class="btn-run" onclick="runPageReplacement()">執行模擬與分析</button>
-
-    <div id="output" style="display:none;">
-        <div class="table-responsive">
-            <table id="result-table"></table>
+    <!-- 動態調整 Frame 與序列 -->
+    <div style="margin: 20px 0; background: #f1f5f9; padding: 20px; border-radius: 8px;">
+        <div style="display:flex; gap:15px; align-items:center; margin-bottom:10px;">
+            <label>演算法：</label>
+            <select id="algo" style="padding:6px;"><option value="FIFO">FIFO</option><option value="LRU">LRU</option></select>
+            <label>Frame 數量：</label>
+            <input type="number" id="frames" value="3" min="1" max="6" style="width:50px; padding:6px;">
         </div>
+        <label>Reference String (逗號隔開)：</label>
+        <input type="text" id="ref-str" value="7,0,1,2,0,3,0,4,2,3" style="width:70%; padding:6px;">
+        <button class="btn" onclick="runSimulation()">執行分析</button>
+    </div>
 
-        <div class="stats-box">
-            <div><strong>總存取次數：</strong> <span id="total-access">0</span></div>
-            <div><strong>Page Faults (缺失次數)：</strong> <span id="fault-count" style="color:#dc2626; font-weight:bold;">0</span></div>
-            <div><strong>Page Hits (命中次數)：</strong> <span id="hit-count" style="color:#16a34a; font-weight:bold;">0</span></div>
-            <div><strong>Fault Rate (缺失率)：</strong> <span id="fault-rate">0%</span></div>
+    <!-- 結果表格區 -->
+    <div id="result-box" style="display:none;">
+        <div style="overflow-x:auto;"><table id="table"></table></div>
+        <div style="margin-top:15px; font-weight:bold;">
+            Page Faults (頁面缺失總數)：<span id="fault-cnt" style="color:red; font-size:1.2rem;">0</span>
         </div>
+    </div>
+
+    <!-- 測驗區域 -->
+    <div style="margin-top:30px; background:#eff6ff; padding:20px; border-radius:8px; border-left:4px solid var(--primary);">
+        <h3>💡 觀念互動測驗</h3>
+        <p><strong>問答：</strong> 當 Frame 數為 3，存取序列為 1, 2, 3, 1 時，採用 FIFO 演算法共會發生幾次 Page Fault？</p>
+        <input type="number" id="t3-ans" style="padding:6px;">
+        <button class="btn" onclick="checkT3()">驗證答案</button>
+        <div id="t3-fb" style="margin-top:10px; font-weight:bold;"></div>
     </div>
 </div>
 
 <script>
-    function runPageReplacement() {
+    function runSimulation() {
         const algo = document.getElementById('algo').value;
-        const frameCount = parseInt(document.getElementById('frames').value);
-        const rawString = document.getElementById('ref-string').value;
-        const pages = rawString.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+        const frameCnt = parseInt(document.getElementById('frames').value);
+        const pages = document.getElementById('ref-str').value.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
 
-        if (pages.length === 0 || frameCount <= 0) {
-            alert("請輸入有效的頁面序列與 Frame 數量！");
-            return;
-        }
-
-        let frames = new Array(frameCount).fill(null);
-        let history = []; // 紀錄每輪 Frame 狀態 [{page, frames: [], isFault: bool}]
-        let hitCount = 0;
-        let faultCount = 0;
+        let frames = new Array(frameCnt).fill(null);
+        let history = [], faultCnt = 0;
 
         if (algo === 'FIFO') {
-            let queue = []; // 紀錄先進先出順序
-            for (let page of pages) {
-                let isHit = frames.includes(page);
-                if (isHit) {
-                    hitCount++;
-                    history.push({ page: page, frames: [...frames], isFault: false });
+            let q = [];
+            pages.forEach(p => {
+                if (frames.includes(p)) {
+                    history.push({ p: p, frames: [...frames], isFault: false });
                 } else {
-                    faultCount++;
-                    if (frames.includes(null)) {
-                        let emptyIdx = frames.indexOf(null);
-                        frames[emptyIdx] = page;
-                    } else {
-                        let victim = queue.shift();
-                        let replaceIdx = frames.indexOf(victim);
-                        frames[replaceIdx] = page;
-                    }
-                    queue.push(page);
-                    history.push({ page: page, frames: [...frames], isFault: true });
+                    faultCnt++;
+                    if (frames.includes(null)) frames[frames.indexOf(null)] = p;
+                    else { let victim = q.shift(); frames[frames.indexOf(victim)] = p; }
+                    q.push(p);
+                    history.push({ p: p, frames: [...frames], isFault: true });
                 }
-            }
-        } else if (algo === 'LRU') {
-            let lastUsed = {}; // 紀錄每頁最後使用時間點
-            for (let time = 0; time < pages.length; time++) {
-                let page = pages[time];
-                let isHit = frames.includes(page);
-                
-                if (isHit) {
-                    hitCount++;
-                    lastUsed[page] = time;
-                    history.push({ page: page, frames: [...frames], isFault: false });
+            });
+        } else { // LRU
+            let lastUsed = {};
+            pages.forEach((p, t) => {
+                if (frames.includes(p)) {
+                    lastUsed[p] = t;
+                    history.push({ p: p, frames: [...frames], isFault: false });
                 } else {
-                    faultCount++;
-                    if (frames.includes(null)) {
-                        let emptyIdx = frames.indexOf(null);
-                        frames[emptyIdx] = page;
-                    } else {
-                        // 找最後存取時間最早的 (Least Recently Used)
-                        let lruVictim = frames[0];
-                        let minTime = Infinity;
-                        for (let f of frames) {
-                            if (lastUsed[f] < minTime) {
-                                minTime = lastUsed[f];
-                                lruVictim = f;
-                            }
-                        }
-                        let replaceIdx = frames.indexOf(lruVictim);
-                        frames[replaceIdx] = page;
+                    faultCnt++;
+                    if (frames.includes(null)) frames[frames.indexOf(null)] = p;
+                    else {
+                        let lruP = frames[0], minT = Infinity;
+                        frames.forEach(f => { if (lastUsed[f] < minT) { minT = lastUsed[f]; lruP = f; } });
+                        frames[frames.indexOf(lruP)] = p;
                     }
-                    lastUsed[page] = time;
-                    history.push({ page: page, frames: [...frames], isFault: true });
+                    lastUsed[p] = t;
+                    history.push({ p: p, frames: [...frames], isFault: true });
                 }
-            }
+            });
         }
 
-        renderTable(pages, history, frameCount);
-        document.getElementById('total-access').innerText = pages.length;
-        document.getElementById('fault-count').innerText = faultCount;
-        document.getElementById('hit-count').innerText = hitCount;
-        document.getElementById('fault-rate').innerText = ((faultCount / pages.length) * 100).toFixed(1) + '%';
-        document.getElementById('output').style.display = 'block';
+        renderTable(pages, history, frameCnt);
+        document.getElementById('fault-cnt').innerText = faultCnt;
+        document.getElementById('result-box').style.display = 'block';
     }
 
-    function renderTable(pages, history, frameCount) {
-        const table = document.getElementById('result-table');
+    function renderTable(pages, history, frameCnt) {
+        const table = document.getElementById('table');
         table.innerHTML = '';
+        let tr1 = '<tr><th>Page</th>' + pages.map(p => `<th>${p}</th>`).join('') + '</tr>';
+        table.innerHTML += tr1;
 
-        // Row 1: Reference String
-        let trRef = document.createElement('tr');
-        trRef.innerHTML = '<th>Ref String</th>' + pages.map(p => `<th>${p}</th>`).join('');
-        table.appendChild(trRef);
-
-        // Frame Rows
-        for (let f = 0; f < frameCount; f++) {
-            let trFrame = document.createElement('tr');
-            let cells = `<td><strong>Frame ${f + 1}</strong></td>`;
-            history.forEach(step => {
-                let val = step.frames[f] !== null ? step.frames[f] : '-';
-                cells += `<td>${val}</td>`;
-            });
-            trFrame.innerHTML = cells;
-            table.appendChild(trFrame);
+        for (let f = 0; f < frameCnt; f++) {
+            let tr = `<tr><td><strong>Frame ${f+1}</strong></td>`;
+            history.forEach(h => tr += `<td>${h.frames[f] !== null ? h.frames[f] : '-'}</td>`);
+            tr += '</tr>';
+            table.innerHTML += tr;
         }
 
-        // Hit / Fault Row
-        let trStatus = document.createElement('tr');
-        let statusCells = '<td><strong>Status</strong></td>';
-        history.forEach(step => {
-            if (step.isFault) {
-                statusCells += `<td class="fault">Fault</td>`;
-            } else {
-                statusCells += `<td class="hit">Hit</td>`;
-            }
-        });
-        trStatus.innerHTML = statusCells;
-        table.appendChild(trStatus);
+        let trS = '<tr><td><strong>Status</strong></td>';
+        history.forEach(h => trS += `<td class="${h.isFault ? 'fault' : 'hit'}">${h.isFault ? 'Fault' : 'Hit'}</td>`);
+        trS += '</tr>';
+        table.innerHTML += trS;
+    }
+
+    function checkT3() {
+        let ans = document.getElementById('t3-ans').value;
+        let fb = document.getElementById('t3-fb');
+        if (ans === "3") {
+            fb.style.color = "green";
+            fb.innerHTML = "✅ 完全正確！存取 1, 2, 3 時發生 3 次 Page Fault 填滿 Frame；當再次存取 1 時為 Page Hit，故總共為 3 次！";
+        } else {
+            fb.style.color = "red";
+            fb.innerHTML = "❌ 不正確哦！提示：前三次 1, 2, 3 都是 Memory 剛填入 (Fault)，最後一次存取 1 時已經在 Memory 中 (Hit)！";
+        }
     }
 </script>
-
 </body>
 </html>
