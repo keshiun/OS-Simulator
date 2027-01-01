@@ -133,6 +133,7 @@ Task 3: Page Replacement（頁面置換模擬器）
 
 📚 7. 參考網站及外部程式碼來源
 
-• NITK OS Simulator v2：參考其排程與記憶體置換之教學互動 UI 設計理念（遵守 Open-source 規範，無複製其代碼）。
+• NITK OS Simulator v2：參考其排程與記憶體置換之教學互動 UI 設計理念。
 • Operating System Concepts（Silberschatz et al.）：參考 CPU Scheduling 與 Synchronization 演算法標準定義。
 • MDN Web Docs：參考 JavaScript ES6+ DOM 操作與 CSS Flexbox 佈局規範。
+• 前端語法與 DOM 操作\*\*：[MDN Web Docs](https://developer.mozilla.org/) (JavaScript Array API、CSS Flexbox 佈局)。
