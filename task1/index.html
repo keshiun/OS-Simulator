@@ -3,382 +3,279 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task 1 - CPU 排程模擬器</title>
+    <title>Task 1 - 進階 CPU 排程模擬器與互動教學</title>
     <style>
         :root {
             --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
             --bg: #f8fafc;
             --card-bg: #ffffff;
-            --text: #1e293b;
-            --border: #e2e8f0;
+            --text: #0f172a;
+            --border: #cbd5e1;
         }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--border);
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-        }
-        a.btn-back {
-            text-decoration: none;
-            color: var(--primary);
-            font-weight: bold;
-            padding: 8px 16px;
-            border: 1px solid var(--primary);
-            border-radius: 6px;
-            transition: all 0.2s;
-        }
-        a.btn-back:hover {
-            background-color: var(--primary);
-            color: white;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-        }
-        input, select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        .btn-run {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-        .btn-run:hover {
-            opacity: 0.9;
-        }
-        /* 甘特圖樣式 */
-        .gantt-chart {
-            display: flex;
-            margin: 20px 0;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            overflow-x: auto;
-            background: #f1f5f9;
-        }
-        .gantt-block {
-            padding: 15px 5px;
-            text-align: center;
-            color: white;
-            font-weight: bold;
-            min-width: 40px;
-            border-right: 1px solid white;
-            box-sizing: border-box;
-            position: relative;
-        }
-        .gantt-time {
-            position: absolute;
-            bottom: -22px;
-            right: -10px;
-            color: #64748b;
-            font-size: 12px;
-            font-weight: normal;
-        }
-        .result-stats {
-            margin-top: 30px;
-            background: #eff6ff;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid var(--primary);
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; }
+        .container { max-width: 950px; margin: 0 auto; background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; }
+        .btn-back { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; transition: 0.2s; }
+        .btn-back:hover { background: var(--primary); color: white; }
+        
+        .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
+        .process-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .process-row input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; width: 100px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-secondary { background: #64748b; color: white; }
+        
+        /* 播放控制區 */
+        .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; }
+        
+        /* 甘特圖容器 */
+        .gantt-chart { display: flex; min-height: 60px; border: 2px solid var(--border); border-radius: 8px; overflow-x: auto; background: #ffffff; margin-top: 15px; }
+        .gantt-block { display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-weight: bold; position: relative; transition: all 0.3s; min-width: 45px; }
+        .gantt-time { position: absolute; bottom: -25px; right: -8px; color: #64748b; font-size: 12px; }
+
+        /* 教學測驗區 */
+        .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 8px; margin-top: 30px; }
+        .quiz-feedback { margin-top: 15px; padding: 12px; border-radius: 6px; font-weight: bold; display: none; }
+        .quiz-correct { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .quiz-wrong { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="header">
-        <h2>Task 1: CPU 排程模擬器</h2>
+        <h2> Task 1: CPU 排程動態模擬與教學</h2>
         <a href="../index.html" class="btn-back">← 返回首頁</a>
     </div>
 
-    <!-- 演算法選擇區 -->
-    <div class="form-group">
-        <label for="algorithm">排程演算法 (Algorithm)：</label>
-        <select id="algorithm" onchange="toggleQuantumInput()">
-            <option value="FCFS">FCFS (先到先服務)</option>
-            <option value="SJF">SJF (短工作優先 - 非搶先)</option>
-            <option value="RR">Round Robin (輪轉排程)</option>
-        </select>
-    </div>
-
-    <!-- RR Time Quantum 輸入框 -->
-    <div class="form-group" id="quantum-group" style="display: none;">
-        <label for="quantum">Time Quantum (時間單元)：</label>
-        <input type="number" id="quantum" value="2" min="1">
-    </div>
-
-    <!-- Process 輸入區 -->
-    <div class="form-group">
-        <label for="process-input">程序參數 (格式：Arrival Time, Burst Time 逗號隔開，每行一個 Process)：</label>
-        <textarea id="process-input" rows="5" style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--border);" placeholder="例如：
-0, 5
-1, 3
-2, 8">0, 5
-1, 3
-2, 8</textarea>
-    </div>
-
-    <button class="btn-run" onclick="runSimulation()">開始模擬與繪製 Gantt Chart</button>
-
-    <!-- 結果展示區 -->
-    <div id="output-area" style="display:none; margin-top:30px;">
-        <h3>Gantt Chart (甘特圖)</h3>
-        <div id="gantt-chart" class="gantt-chart"></div>
-        <div style="height: 25px;"></div>
-
-        <div class="result-stats">
-            <h3>計算結果統計</h3>
-            <p><strong>平均 Waiting Time (平均等待時間)：</strong> <span id="avg-wt">0</span></p>
-            <p><strong>平均 Turnaround Time (平均周轉時間)：</strong> <span id="avg-tat">0</span></p>
+    <!-- 參數與演算法設定區 -->
+    <div class="section-card">
+        <h3>1. 設定排程參數與進程</h3>
+        <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+            <div>
+                <label><strong>演算法：</strong></label>
+                <select id="algo" onchange="toggleQuantum()" style="padding: 8px; border-radius:6px;">
+                    <option value="FCFS">FCFS (先到先服務)</option>
+                    <option value="SJF">SJF (短工作優先 - 非搶先)</option>
+                    <option value="RR">Round Robin (輪轉排程)</option>
+                </select>
+            </div>
+            <div id="quantum-box" style="display: none;">
+                <label><strong>Time Quantum：</strong></label>
+                <input type="number" id="quantum" value="2" min="1" style="width:60px; padding:7px;">
+            </div>
         </div>
+
+        <div id="process-list">
+            <!-- 動態生成 Process 列 -->
+        </div>
+        <button class="btn btn-secondary" onclick="addProcess()">＋ 新增進程 (Process)</button>
+        <button class="btn btn-primary" onclick="initSimulation()" style="margin-left: 10px;">🚀 計算並建立解題步驟</button>
+    </div>
+
+    <!-- 動態播放與甘特圖區域 -->
+    <div class="section-card" id="output-section" style="display: none;">
+        <h3>2. 動態甘特圖展示 (Gantt Chart Animation)</h3>
+        
+        <div class="controls-bar">
+            <button class="btn btn-secondary" onclick="stepPrev()">⏮️ 上一步</button>
+            <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">▶️ 播放</button>
+            <button class="btn btn-secondary" onclick="stepNext()">⏭️ 下一步</button>
+            <button class="btn btn-danger" onclick="resetPlay()">🔄 重置</button>
+            <span style="margin-left: 15px;"><strong>當前時間刻度：</strong> <span id="current-step-time">0</span></span>
+        </div>
+
+        <div id="gantt-chart" class="gantt-chart"></div>
+        <div style="height: 30px;"></div>
+
+        <div style="background: #f1f5f9; padding: 15px; border-radius: 8px;">
+            <h4>統計資訊：</h4>
+            <p>平均等待時間 (Average Waiting Time)：<strong id="avg-wt" style="color:var(--primary); font-size:1.2rem;">0</strong></p>
+        </div>
+    </div>
+
+    <!-- 互動教學與小測驗區 -->
+    <div class="quiz-card">
+        <h3>💡 觀念互動測驗 (Interactive Quiz)</h3>
+        <p id="quiz-question"><strong>題目：</strong> 假設有 3 個 Process 同時在 Time 0 到達，Burst Time 分別為 P1: 6, P2: 2, P3: 8。若採用 <strong>SJF 演算法</strong>，請問 <strong>P1 的等待時間 (Waiting Time)</strong> 為多少？</p>
+        
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <input type="number" id="quiz-answer" placeholder="請輸入答案" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border);">
+            <button class="btn btn-primary" onclick="checkQuiz()">送出答案驗證</button>
+        </div>
+
+        <div id="quiz-feedback" class="quiz-feedback"></div>
     </div>
 </div>
 
 <script>
-    // 控制是否顯示 Time Quantum 輸入框
-    function toggleQuantumInput() {
-        const algo = document.getElementById('algorithm').value;
-        document.getElementById('quantum-group').style.display = (algo === 'RR') ? 'block' : 'none';
+    let processes = [
+        { id: 'P1', at: 0, bt: 6 },
+        { id: 'P2', at: 1, bt: 2 },
+        { id: 'P3', at: 2, bt: 8 }
+    ];
+    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+
+    let fullGanttLog = [];
+    let currentStep = 0;
+    let timer = null;
+
+    function renderProcessInputs() {
+        const container = document.getElementById('process-list');
+        container.innerHTML = '';
+        processes.forEach((p, idx) => {
+            container.innerHTML += `
+                <div class="process-row">
+                    <strong>${p.id}</strong>
+                    <label>Arrival Time:</label>
+                    <input type="number" value="${p.at}" min="0" onchange="processes[${idx}].at = parseInt(this.value)||0">
+                    <label>Burst Time:</label>
+                    <input type="number" value="${p.bt}" min="1" onchange="processes[${idx}].bt = parseInt(this.value)||1">
+                    <button class="btn btn-danger" onclick="removeProcess(${idx})">刪除</button>
+                </div>
+            `;
+        });
     }
 
-    // 色彩盤，用於甘特圖不同 Process 的顏色區分
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
-
-    // 模擬主邏輯
-    function runSimulation() {
-        const algo = document.getElementById('algorithm').value;
-        const inputText = document.getElementById('process-input').value.trim();
-        const lines = inputText.split('\n');
-
-        // 類似 C++ struct Process { int id, at, bt, remaining_bt, wt, tat, completion_time; };
-        let processes = [];
-        let idCounter = 1;
-
-        for (let line of lines) {
-            if (!line.trim()) continue;
-            let parts = line.split(',');
-            if (parts.length >= 2) {
-                let at = parseInt(parts.trim());
-                let bt = parseInt(parts[1].trim());
-                if (!isNaN(at) && !isNaN(bt)) {
-                    processes.push({
-                        id: 'P' + idCounter++,
-                        at: at,
-                        bt: bt,
-                        remaining_bt: bt,
-                        wt: 0,
-                        tat: 0,
-                        completion_time: 0
-                    });
-                }
-            }
-        }
-
-        if (processes.length === 0) {
-            alert("請輸入有效的程序參數！");
-            return;
-        }
-
-        let scheduleLog = []; // 紀錄甘特圖區塊 [{id, startTime, endTime}]
-
-        if (algo === 'FCFS') {
-            runFCFS(processes, scheduleLog);
-        } else if (algo === 'SJF') {
-            runSJF(processes, scheduleLog);
-        } else if (algo === 'RR') {
-            let q = parseInt(document.getElementById('quantum').value) || 2;
-            runRR(processes, scheduleLog, q);
-        }
-
-        renderResults(processes, scheduleLog);
+    function addProcess() {
+        const nextId = 'P' + (processes.length + 1);
+        processes.push({ id: nextId, at: 0, bt: 3 });
+        renderProcessInputs();
     }
 
-    // 1. FCFS (先到先服務) - C++ logic style
-    function runFCFS(procs, log) {
-        // 依 Arrival Time 排序 (類似 C++ std::sort)
-        procs.sort((a, b) => a.at - b.at);
-        let currentTime = 0;
-
-        for (let p of procs) {
-            if (currentTime < p.at) {
-                currentTime = p.at;
-            }
-            let startTime = currentTime;
-            currentTime += p.bt;
-            p.completion_time = currentTime;
-            p.tat = p.completion_time - p.at;
-            p.wt = p.tat - p.bt;
-
-            log.push({ id: p.id, startTime: startTime, endTime: currentTime });
-        }
+    function removeProcess(idx) {
+        if (processes.length <= 1) { alert("至少需要保留一個 Process！"); return; }
+        processes.splice(idx, 1);
+        renderProcessInputs();
     }
 
-    // 2. SJF (短工作優先 - 非搶先) - C++ logic style
-    function runSJF(procs, log) {
-        let currentTime = 0;
-        let completed = 0;
-        let n = procs.length;
-        let isCompleted = new Array(n).fill(false);
+    function toggleQuantum() {
+        const algo = document.getElementById('algo').value;
+        document.getElementById('quantum-box').style.display = (algo === 'RR') ? 'block' : 'none';
+    }
 
+    function initSimulation() {
+        const algo = document.getElementById('algo').value;
+        let procsCopy = JSON.parse(JSON.stringify(processes));
+        fullGanttLog = [];
+
+        if (algo === 'FCFS') runFCFS(procsCopy);
+        else if (algo === 'SJF') runSJF(procsCopy);
+        else if (algo === 'RR') runRR(procsCopy, parseInt(document.getElementById('quantum').value) || 2);
+
+        document.getElementById('output-section').style.display = 'block';
+        resetPlay();
+    }
+
+    function runFCFS(procs) {
+        procs.sort((a,b) => a.at - b.at);
+        let time = 0;
+        procs.forEach(p => {
+            if (time < p.at) time = p.at;
+            let start = time;
+            time += p.bt;
+            p.wt = start - p.at;
+            fullGanttLog.push({ id: p.id, start: start, end: time });
+        });
+        calculateAvgWT(procs);
+    }
+
+    function runSJF(procs) {
+        let time = 0, completed = 0, n = procs.length, isDone = new Array(n).fill(false);
         while (completed < n) {
-            let idx = -1;
-            let minBt = Infinity;
-
+            let idx = -1, minBt = Infinity;
             for (let i = 0; i < n; i++) {
-                if (procs[i].at <= currentTime && !isCompleted[i]) {
-                    if (procs[i].bt < minBt) {
-                        minBt = procs[i].bt;
-                        idx = i;
-                    }
+                if (procs[i].at <= time && !isDone[i] && procs[i].bt < minBt) {
+                    minBt = procs[i].bt; idx = i;
                 }
             }
-
             if (idx !== -1) {
                 let p = procs[idx];
-                let startTime = currentTime;
-                currentTime += p.bt;
-                p.completion_time = currentTime;
-                p.tat = p.completion_time - p.at;
-                p.wt = p.tat - p.bt;
-                isCompleted[idx] = true;
-                completed++;
-
-                log.push({ id: p.id, startTime: startTime, endTime: currentTime });
-            } else {
-                currentTime++; // CPU 空轉
-            }
+                let start = time; time += p.bt;
+                p.wt = start - p.at; isDone[idx] = true; completed++;
+                fullGanttLog.push({ id: p.id, start: start, end: time });
+            } else { time++; }
         }
+        calculateAvgWT(procs);
     }
 
-    // 3. RR (Round Robin) - C++ logic style with queue
-    function runRR(procs, log, quantum) {
-        procs.sort((a, b) => a.at - b.at);
-        let currentTime = 0;
-        let queue = [];
-        let visited = new Array(procs.length).fill(false);
-        let completed = 0;
-        let n = procs.length;
-
-        // 將第一個到達的放入 Ready Queue
-        if (n > 0) {
-            currentTime = procs.at;
-            queue.push(0);
-            visited = true;
-        }
-
-        while (queue.length > 0) {
-            let idx = queue.shift(); // Similar to q.front(); q.pop();
-            let p = procs[idx];
-            let execTime = Math.min(p.remaining_bt, quantum);
-
-            let startTime = currentTime;
-            currentTime += execTime;
-            p.remaining_bt -= execTime;
-
-            log.push({ id: p.id, startTime: startTime, endTime: currentTime });
-
-            // 檢查執行期間是否有新到的 Process，加入 Queue
-            for (let i = 0; i < n; i++) {
-                if (!visited[i] && procs[i].at <= currentTime) {
-                    queue.push(i);
-                    visited[i] = true;
-                }
-            }
-
-            if (p.remaining_bt > 0) {
-                queue.push(idx); // 未完繼續排隊
-            } else {
-                p.completion_time = currentTime;
-                p.tat = p.completion_time - p.at;
-                p.wt = p.tat - p.bt;
-                completed++;
-            }
-
-            // 若 Queue 空了但還有沒到達的 Process
-            if (queue.length === 0 && completed < n) {
-                for (let i = 0; i < n; i++) {
-                    if (!visited[i]) {
-                        currentTime = procs[i].at;
-                        queue.push(i);
-                        visited[i] = true;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    // 渲染甘特圖與計算結果
-    function renderResults(procs, log) {
-        const chartDiv = document.getElementById('gantt-chart');
-        chartDiv.innerHTML = '';
-
-        log.forEach((block, index) => {
-            let duration = block.endTime - block.startTime;
-            let pNum = parseInt(block.id.replace('P', '')) || 1;
-            let color = colors[(pNum - 1) % colors.length];
-
-            let blockDiv = document.createElement('div');
-            blockDiv.className = 'gantt-block';
-            blockDiv.style.flex = duration;
-            blockDiv.style.backgroundColor = color;
-            blockDiv.innerHTML = block.id + `<span class="gantt-time">${block.endTime}</span>`;
-
-            // 第一個區塊補上起始時間 0
-            if (index === 0) {
-                let startSpan = document.createElement('span');
-                startSpan.className = 'gantt-time';
-                startSpan.style.left = '0px';
-                startSpan.style.right = 'auto';
-                startSpan.innerText = block.startTime;
-                blockDiv.appendChild(startSpan);
-            }
-
-            chartDiv.appendChild(blockDiv);
-        });
-
-        // 計算平均 Waiting Time 與 Turnaround Time
-        let totalWT = procs.reduce((sum, p) => sum + p.wt, 0);
-        let totalTAT = procs.reduce((sum, p) => sum + p.tat, 0);
+    function runRR(procs, q) {
+        procs.sort((a,b) => a.at - b.at);
+        let time = 0, queue = [], visited = new Array(procs.length).fill(false);
+        procs.forEach(p => p.rem = p.bt);
+        if (procs.length > 0) { time = procs[0].at; queue.push(0); visited[0] = true; }
         
-        document.getElementById('avg-wt').innerText = (totalWT / procs.length).toFixed(2);
-        document.getElementById('avg-tat').innerText = (totalTAT / procs.length).toFixed(2);
+        while (queue.length > 0) {
+            let idx = queue.shift(), p = procs[idx];
+            let exec = Math.min(p.rem, q);
+            let start = time; time += exec; p.rem -= exec;
+            fullGanttLog.push({ id: p.id, start: start, end: time });
 
-        document.getElementById('output-area').style.display = 'block';
+            for (let i = 0; i < procs.length; i++) {
+                if (!visited[i] && procs[i].at <= time) { queue.push(i); visited[i] = true; }
+            }
+            if (p.rem > 0) queue.push(idx);
+            else p.wt = time - p.at - p.bt;
+        }
+        calculateAvgWT(procs);
     }
-</script>
 
+    function calculateAvgWT(procs) {
+        let totalWT = procs.reduce((sum, p) => sum + p.wt, 0);
+        document.getElementById('avg-wt').innerText = (totalWT / procs.length).toFixed(2);
+    }
+
+    function renderGanttStep() {
+        const chart = document.getElementById('gantt-chart');
+        chart.innerHTML = '';
+        for (let i = 0; i < currentStep; i++) {
+            let block = fullGanttLog[i];
+            let pNum = parseInt(block.id.replace('P','')) || 1;
+            let div = document.createElement('div');
+            div.className = 'gantt-block';
+            div.style.flex = (block.end - block.start);
+            div.style.background = colors[(pNum - 1) % colors.length];
+            div.innerHTML = `${block.id}<span class="gantt-time">${block.end}</span>`;
+            chart.appendChild(div);
+        }
+        document.getElementById('current-step-time').innerText = currentStep > 0 ? fullGanttLog[currentStep-1].end : 0;
+    }
+
+    function togglePlay() {
+        if (timer) {
+            clearInterval(timer); timer = null;
+            document.getElementById('btn-play').innerText = '▶️ 播放';
+        } else {
+            document.getElementById('btn-play').innerText = '⏸️ 暫停';
+            timer = setInterval(() => {
+                if (currentStep < fullGanttLog.length) { currentStep++; renderGanttStep(); }
+                else { clearInterval(timer); timer = null; document.getElementById('btn-play').innerText = '▶️ 播放'; }
+            }, 1000);
+        }
+    }
+    function stepNext() { if (currentStep < fullGanttLog.length) { currentStep++; renderGanttStep(); } }
+    function stepPrev() { if (currentStep > 0) { currentStep--; renderGanttStep(); } }
+    function resetPlay() { if (timer) clearInterval(timer); timer = null; currentStep = 0; document.getElementById('btn-play').innerText = '▶️ 播放'; renderGanttStep(); }
+
+    function checkQuiz() {
+        const ans = document.getElementById('quiz-answer').value.trim();
+        const feedback = document.getElementById('quiz-feedback');
+        feedback.style.display = 'block';
+        if (ans === "2") {
+            feedback.className = "quiz-feedback quiz-correct";
+            feedback.innerHTML = "🎉 完全正確！<br><strong>詳細解題：</strong> 在 SJF 排程中，P2 的執行時間最短 (BT=2)，因此在 P2 執行前，只有最先執行的 P2 會先佔用 CPU。P1 需等待 P2 執行結束，計算出的等待時間正好為 2。";
+        } else {
+            feedback.className = "quiz-feedback quiz-wrong";
+            feedback.innerHTML = `❌ 答案不正確 (你的答案：${ans})。<br><strong>觀念診斷：</strong> SJF 會優先挑選【Burst Time 最短】的進程執行。P2 執行時間僅為 2，會比 P1 優先處理。請再重新計算一次！ (正確答案為 2)`;
+        }
+    }
+
+    renderProcessInputs();
+</script>
 </body>
 </html>
