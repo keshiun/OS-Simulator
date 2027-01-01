@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task 1 - 進階 CPU 排程模擬器與互動教學</title>
+    <title>Task 1 - CPU 排程動態模擬與教學</title>
     <style>
         :root {
             --primary: #3b82f6;
@@ -22,7 +22,7 @@
         .btn-back:hover { background: var(--primary); color: white; }
         
         .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
-        .process-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .process-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
         .process-row input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; width: 100px; }
         .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
         .btn-primary { background: var(--primary); color: white; }
@@ -30,15 +30,12 @@
         .btn-danger { background: var(--danger); color: white; }
         .btn-secondary { background: #64748b; color: white; }
         
-        /* 播放控制區 */
-        .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; }
+        .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
         
-        /* 甘特圖容器 */
         .gantt-chart { display: flex; min-height: 60px; border: 2px solid var(--border); border-radius: 8px; overflow-x: auto; background: #ffffff; margin-top: 15px; }
         .gantt-block { display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-weight: bold; position: relative; transition: all 0.3s; min-width: 45px; }
         .gantt-time { position: absolute; bottom: -25px; right: -8px; color: #64748b; font-size: 12px; }
 
-        /* 教學測驗區 */
         .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 8px; margin-top: 30px; }
         .quiz-feedback { margin-top: 15px; padding: 12px; border-radius: 6px; font-weight: bold; display: none; }
         .quiz-correct { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
@@ -49,14 +46,14 @@
 
 <div class="container">
     <div class="header">
-        <h2> Task 1: CPU 排程動態模擬與教學</h2>
+        <h2>Task 1: CPU 排程動態模擬與教學</h2>
         <a href="../index.html" class="btn-back">← 返回首頁</a>
     </div>
 
     <!-- 參數與演算法設定區 -->
     <div class="section-card">
         <h3>1. 設定排程參數與進程</h3>
-        <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+        <div style="display: flex; gap: 20px; margin-bottom: 15px; align-items: center;">
             <div>
                 <label><strong>演算法：</strong></label>
                 <select id="algo" onchange="toggleQuantum()" style="padding: 8px; border-radius:6px;">
@@ -71,9 +68,7 @@
             </div>
         </div>
 
-        <div id="process-list">
-            <!-- 動態生成 Process 列 -->
-        </div>
+        <div id="process-list"></div>
         <button class="btn btn-secondary" onclick="addProcess()">＋ 新增進程 (Process)</button>
         <button class="btn btn-primary" onclick="initSimulation()" style="margin-left: 10px;">🚀 計算並建立解題步驟</button>
     </div>
@@ -91,7 +86,7 @@
         </div>
 
         <div id="gantt-chart" class="gantt-chart"></div>
-        <div style="height: 30px;"></div>
+        <div style="height: 35px;"></div>
 
         <div style="background: #f1f5f9; padding: 15px; border-radius: 8px;">
             <h4>統計資訊：</h4>
@@ -119,7 +114,7 @@
         { id: 'P2', at: 1, bt: 2 },
         { id: 'P3', at: 2, bt: 8 }
     ];
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
 
     let fullGanttLog = [];
     let currentStep = 0;
@@ -133,9 +128,9 @@
                 <div class="process-row">
                     <strong>${p.id}</strong>
                     <label>Arrival Time:</label>
-                    <input type="number" value="${p.at}" min="0" onchange="processes[${idx}].at = parseInt(this.value)||0">
+                    <input type="number" value="${p.at}" min="0" oninput="processes[${idx}].at = parseInt(this.value)||0">
                     <label>Burst Time:</label>
-                    <input type="number" value="${p.bt}" min="1" onchange="processes[${idx}].bt = parseInt(this.value)||1">
+                    <input type="number" value="${p.bt}" min="1" oninput="processes[${idx}].bt = parseInt(this.value)||1">
                     <button class="btn btn-danger" onclick="removeProcess(${idx})">刪除</button>
                 </div>
             `;
@@ -151,6 +146,7 @@
     function removeProcess(idx) {
         if (processes.length <= 1) { alert("至少需要保留一個 Process！"); return; }
         processes.splice(idx, 1);
+        processes.forEach((p, i) => p.id = 'P' + (i + 1));
         renderProcessInputs();
     }
 
@@ -176,7 +172,10 @@
         procs.sort((a,b) => a.at - b.at);
         let time = 0;
         procs.forEach(p => {
-            if (time < p.at) time = p.at;
+            if (time < p.at) {
+                fullGanttLog.push({ id: 'IDLE', start: time, end: p.at });
+                time = p.at;
+            }
             let start = time;
             time += p.bt;
             p.wt = start - p.at;
@@ -199,7 +198,20 @@
                 let start = time; time += p.bt;
                 p.wt = start - p.at; isDone[idx] = true; completed++;
                 fullGanttLog.push({ id: p.id, start: start, end: time });
-            } else { time++; }
+            } else {
+                let nextArrival = Infinity;
+                for (let i = 0; i < n; i++) {
+                    if (!isDone[i] && procs[i].at > time && procs[i].at < nextArrival) {
+                        nextArrival = procs[i].at;
+                    }
+                }
+                if (nextArrival !== Infinity) {
+                    fullGanttLog.push({ id: 'IDLE', start: time, end: nextArrival });
+                    time = nextArrival;
+                } else {
+                    time++;
+                }
+            }
         }
         calculateAvgWT(procs);
     }
@@ -207,26 +219,55 @@
     function runRR(procs, q) {
         procs.sort((a,b) => a.at - b.at);
         let time = 0, queue = [], visited = new Array(procs.length).fill(false);
+        let completed = 0, n = procs.length;
         procs.forEach(p => p.rem = p.bt);
-        if (procs.length > 0) { time = procs[0].at; queue.push(0); visited[0] = true; }
+
+        if (n > 0) {
+            time = procs[0].at;
+            if (time > 0) fullGanttLog.push({ id: 'IDLE', start: 0, end: time });
+            queue.push(0);
+            visited[0] = true;
+        }
         
-        while (queue.length > 0) {
+        while (completed < n) {
+            if (queue.length === 0) {
+                let nextIdx = -1, minAt = Infinity;
+                for (let i = 0; i < n; i++) {
+                    if (!visited[i] && procs[i].at < minAt) {
+                        minAt = procs[i].at; nextIdx = i;
+                    }
+                }
+                if (nextIdx !== -1) {
+                    fullGanttLog.push({ id: 'IDLE', start: time, end: procs[nextIdx].at });
+                    time = procs[nextIdx].at;
+                    queue.push(nextIdx);
+                    visited[nextIdx] = true;
+                } else { break; }
+            }
+
             let idx = queue.shift(), p = procs[idx];
             let exec = Math.min(p.rem, q);
             let start = time; time += exec; p.rem -= exec;
             fullGanttLog.push({ id: p.id, start: start, end: time });
 
-            for (let i = 0; i < procs.length; i++) {
-                if (!visited[i] && procs[i].at <= time) { queue.push(i); visited[i] = true; }
+            for (let i = 0; i < n; i++) {
+                if (!visited[i] && procs[i].at <= time) {
+                    queue.push(i); visited[i] = true;
+                }
             }
-            if (p.rem > 0) queue.push(idx);
-            else p.wt = time - p.at - p.bt;
+
+            if (p.rem > 0) {
+                queue.push(idx);
+            } else {
+                p.wt = time - p.at - p.bt;
+                completed++;
+            }
         }
         calculateAvgWT(procs);
     }
 
     function calculateAvgWT(procs) {
-        let totalWT = procs.reduce((sum, p) => sum + p.wt, 0);
+        let totalWT = procs.reduce((sum, p) => sum + (p.wt || 0), 0);
         document.getElementById('avg-wt').innerText = (totalWT / procs.length).toFixed(2);
     }
 
@@ -235,12 +276,26 @@
         chart.innerHTML = '';
         for (let i = 0; i < currentStep; i++) {
             let block = fullGanttLog[i];
-            let pNum = parseInt(block.id.replace('P','')) || 1;
             let div = document.createElement('div');
             div.className = 'gantt-block';
             div.style.flex = (block.end - block.start);
-            div.style.background = colors[(pNum - 1) % colors.length];
+            
+            if (block.id === 'IDLE') {
+                div.style.background = '#94a3b8';
+            } else {
+                let pNum = parseInt(block.id.replace('P','')) || 1;
+                div.style.background = colors[(pNum - 1) % colors.length];
+            }
+
             div.innerHTML = `${block.id}<span class="gantt-time">${block.end}</span>`;
+            if (i === 0) {
+                let startSpan = document.createElement('span');
+                startSpan.className = 'gantt-time';
+                startSpan.style.left = '0px';
+                startSpan.style.right = 'auto';
+                startSpan.innerText = block.start;
+                div.appendChild(startSpan);
+            }
             chart.appendChild(div);
         }
         document.getElementById('current-step-time').innerText = currentStep > 0 ? fullGanttLog[currentStep-1].end : 0;
@@ -268,10 +323,10 @@
         feedback.style.display = 'block';
         if (ans === "2") {
             feedback.className = "quiz-feedback quiz-correct";
-            feedback.innerHTML = "🎉 完全正確！<br><strong>詳細解題：</strong> 在 SJF 排程中，P2 的執行時間最短 (BT=2)，因此在 P2 執行前，只有最先執行的 P2 會先佔用 CPU。P1 需等待 P2 執行結束，計算出的等待時間正好為 2。";
+            feedback.innerHTML = "🎉 完全正確！<br><strong>詳細解題：</strong> 在 SJF 排程中，P2 的執行時間最短 (BT=2)，因此 P2 會在 Time 0~2 先執行。P1 (BT=6) 在 Time 2 開始執行，等待時間即為 2 - 0 = 2。";
         } else {
             feedback.className = "quiz-feedback quiz-wrong";
-            feedback.innerHTML = `❌ 答案不正確 (你的答案：${ans})。<br><strong>觀念診斷：</strong> SJF 會優先挑選【Burst Time 最短】的進程執行。P2 執行時間僅為 2，會比 P1 優先處理。請再重新計算一次！ (正確答案為 2)`;
+            feedback.innerHTML = `❌ 答案不正確 (你的答案：${ans})。<br><strong>觀念診斷：</strong> SJF 會優先挑選【Burst Time 最短】的進程執行。P2 執行時間僅為 2，會比 P1 優先處理。P1 必須等待 P2 執行完畢（等待 2 秒）。正確答案為 2！`;
         }
     }
 
