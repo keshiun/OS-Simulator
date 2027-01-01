@@ -21,422 +21,8 @@
         .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; }
         .btn-back { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; transition: 0.2s; }
         .btn-back:hover { background: var(--primary); color: white; }
-        
         .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
         
-        /* 進程輸入表格化 */
-        .process-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; background: white; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-        .process-table th { background: #e2e8f0; color: #334155; padding: 10px; font-size: 0.95rem; text-align: center; }
-        .process-table td { padding: 8px; border-top: 1px solid #e2e8f0; text-align: center; }
-        .process-table input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; width: 80px; text-align: center; font-size: 14px; }
-        
-        .btn { padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-dark); }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-secondary { background: #64748b; color: white; }
-        .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        .btn-preset:hover { background: #cbd5e1; }
-        
-        .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
-        
-        /* 視覺化甘特圖與時間刻度軸 */
-        .gantt-chart { display: flex; min-height: 75px; border: 2px solid var(--border); border-radius: 8px; overflow-x: auto; background: #ffffff; margin-top: 15px; }
-        .gantt-block { display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-weight: bold; position: relative; transition: all 0.3s; min-width: 55px; padding: 4px 0; }
-        .block-title { font-size: 15px; font-weight: bold; }
-        .block-info { font-size: 10px; opacity: 0.95; margin-top: 2px; font-weight: normal; background: rgba(0,0,0,0.22); padding: 2px 6px; border-radius: 8px; white-space: nowrap; }
-
-        /* 底部的數字刻度列 */
-        .gantt-timeline { display: flex; min-height: 30px; margin-top: 6px; position: relative; width: 100%; }
-        .timeline-segment { position: relative; border-top: 2px solid #cbd5e1; height: 20px; }
-        .tick-num { position: absolute; top: 4px; font-size: 12px; font-weight: bold; color: #475569; }
-        .tick-start { left: 0; transform: translateX(-50%); }
-        .tick-end { right: 0; transform: translateX(50%); }
-
-        .ready-queue-box { display: flex; align-items: center; gap: 10px; background: #fff; padding: 12px; border-radius: 8px; border: 1px dashed var(--primary); margin-top: 15px; min-height: 40px; }
-        .queue-badge { background: #3b82f6; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.88rem; }
-
-        /* 比較表格 */
-        table.comp-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: center; }
-        table.comp-table th, table.comp-table td { border: 1px solid var(--border); padding: 10px; }
-        table.comp-table th { background: #e2e8f0; }
-
-        /* 互動小測驗 */
-        .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-top: 30px; }
-        .quiz-feedback { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; line-height: 1.6; }
-        .quiz-correct { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-        .quiz-wrong { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    </style>
-</head>
-<body>
-
-<div class="container">
-    <div class="header">
-        <h2> Task 1: CPU 排程創意模擬與互動測驗</h2>
-        <a href="../index.html" class="btn-back">← 返回首頁</a>
-    </div>
-
-    <!-- 1. 參數輸入區 -->
-    <div class="section-card">
-        <h3>1. 設定進程與排程演算法</h3>
-        <div style="display: flex; gap: 20px; margin-bottom: 15px; align-items: center; flex-wrap: wrap;">
-            <div>
-                <label><strong>排程演算法：</strong></label>
-                <select id="algo" onchange="onAlgoChange()" style="padding: 8px; border-radius:6px; font-size:14px;">
-                    <option value="FCFS">FCFS (先到先服務)</option>
-                    <option value="SJF">SJF (短工作優先 - 非搶先)</option>
-                    <option value="PRIORITY">Priority (優先權排程 - 非搶先)</option>
-                    <option value="RR">Round Robin (輪轉排程)</option>
-                </select>
-            </div>
-            <div id="quantum-box" style="display: none;">
-                <label><strong>Time Quantum (時間單元)：</strong></label>
-                <input type="number" id="quantum" value="2" min="1" oninput="onDataChange()" style="width:65px; padding:7px;">
-            </div>
-        </div>
-
-        <!-- 進程欄位表格 (包含 PID, Arrival, Burst, Priority ↑) -->
-        <table class="process-table">
-            <thead>
-                <tr>
-                    <th>PID (進程編號)</th>
-                    <th>Arrival (到達時間)</th>
-                    <th>Burst (執行時間)</th>
-                    <th>Priority ↑ (優先權，數字越小越優先)</th>
-                    <th>操作</th>
-                </tr>
-            </thead>
-            <tbody id="process-tbody"></tbody>
-        </table>
-        
-        <!-- 快速測試案例按鈕 -->
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; margin-bottom:15px;">
-            <span style="font-size:0.85rem; color:#64748b;"><strong>⚡ 快速載入測試案例：</strong></span>
-            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：優先權與 SJF 對比案例 (P1~P3)</button>
-            <button class="btn btn-preset" onclick="loadPreset(2)">案例 2：Round Robin 交錯與輪轉案例 (P1~P4)</button>
-        </div>
-
-        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-secondary" onclick="addProcess()">＋ 新增進程 (Process)</button>
-            <button class="btn btn-primary" onclick="initSimulation()">🚀 開始模擬與動畫</button>
-            <button class="btn btn-success" onclick="compareAllAlgorithms()">📊 比較所有演算法結果</button>
-        </div>
-    </div>
-
-    <!-- 2. 動態甘特圖與 Ready Queue 動畫展示區 -->
-    <div class="section-card" id="output-section" style="display: none;">
-        <h3>2. 動態甘特圖與 Ready Queue 模擬</h3>
-        
-        <div class="controls-bar">
-            <button class="btn btn-secondary" onclick="stepPrev()">⏮️ 上一步</button>
-            <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">▶️ 自動播放</button>
-            <button class="btn btn-secondary" onclick="stepNext()">⏭️ 下一步</button>
-            <button class="btn btn-danger" onclick="resetPlay()">🔄 重置</button>
-            <span style="margin-left: 15px;"><strong>當前時間 (Time Tick)：</strong> <strong id="current-step-time" style="color:var(--primary); font-size:1.2rem;">0</strong></span>
-        </div>
-
-        <!-- Ready Queue 動畫展現區 -->
-        <div>
-            <strong>🌀 即時 Ready Queue (排隊等待中的進程)：</strong>
-            <div id="ready-queue" class="ready-queue-box">
-                <span style="color:#94a3b8;">當前 Queue 為空或無等待進程</span>
-            </div>
-        </div>
-
-        <h4 style="margin-top:20px; margin-bottom:5px;">📊 Gantt Chart (甘特圖與時間軸)：</h4>
-        <!-- 甘特圖主體 -->
-        <div id="gantt-chart" class="gantt-chart"></div>
-        <!-- 下方時間數字刻度軸 -->
-        <div id="gantt-timeline" class="gantt-timeline"></div>
-
-        <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-top:20px;">
-            <h4>目前演算法統計結果：</h4>
-            <p>平均等待時間 (Average Waiting Time)：<strong id="avg-wt" style="color:var(--primary); font-size:1.3rem;">0</strong></p>
-            <p>平均周轉時間 (Average Turnaround Time)：<strong id="avg-tat" style="color:var(--success); font-size:1.1rem;">0</strong></p>
-        </div>
-
-        <!-- 多演算法比較對照表 -->
-        <div id="comparison-box" style="display: none; margin-top: 20px;">
-            <h4>📈 四大演算法結果綜合比較表：</h4>
-            <table class="comp-table">
-                <thead>
-                    <tr>
-                        <th>演算法</th>
-                        <th>平均 Waiting Time (等待)</th>
-                        <th>平均 Turnaround Time (周轉)</th>
-                    </tr>
-                </thead>
-                <tbody id="comp-tbody"></tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- 3. 連動數據的智能測驗診斷區 -->
-    <div class="quiz-card">
-        <h3>💡 數據連動測驗與思路診斷</h3>
-        <p id="quiz-question-text" style="font-size:1.05rem;">正在讀取上方進程數據...</p>
-        
-        <div style="display: flex; gap: 10px; margin-top: 15px; align-items: center; flex-wrap: wrap;">
-            <label><strong>請輸入你的計算答案：</strong></label>
-            <input type="number" id="quiz-user-input" step="0.01" placeholder="例: 3.67" style="padding: 9px; border-radius: 6px; border: 1px solid var(--border); width: 130px;">
-            <button class="btn btn-primary" onclick="evaluateUserAnswer()">送出答案並診斷思路</button>
-        </div>
-
-        <div id="quiz-feedback-box" class="quiz-feedback"></div>
-    </div>
-</div>
-
-<script>
-    // 預設進程數據 (包含 PID, Arrival, Burst, Priority)
-    let processes = [
-        { id: 'P1', at: 0, bt: 5, priority: 2 },
-        { id: 'P2', at: 1, bt: 3, priority: 1 },
-        { id: 'P3', at: 2, bt: 8, priority: 3 }
-    ];
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
-
-    let fullTimeSteps = [];
-    let fullGanttBlocks = [];
-    let calculatedProcs = [];
-    let currentStep = 0;
-    let timer = null;
-
-    window.onload = function() {
-        renderProcessTable();
-        updateQuizPrompt();
-    };
-
-    function loadPreset(type) {
-        if (type === 1) {
-            processes = [
-                { id: 'P1', at: 0, bt: 8, priority: 3 },
-                { id: 'P2', at: 1, bt: 4, priority: 1 },
-                { id: 'P3', at: 2, bt: 2, priority: 2 }
-            ];
-        } else if (type === 2) {
-            processes = [
-                { id: 'P1', at: 0, bt: 5, priority: 2 },
-                { id: 'P2', at: 1, bt: 3, priority: 1 },
-                { id: 'P3', at: 2, bt: 8, priority: 4 },
-                { id: 'P4', at: 3, bt: 2, priority: 3 }
-            ];
-        }
-        renderProcessTable();
-        onDataChange();
-    }
-
-    function renderProcessTable() {
-        const tbody = document.getElementById('process-tbody');
-        tbody.innerHTML = '';
-        processes.forEach((p, idx) => {
-            tbody.innerHTML += `
-                <tr>
-                    <td><input type="text" value="${p.id}" onchange="updateProcessData(${idx}, 'id', this.value)" style="width:60px;"></td>
-                    <td><input type="number" value="${p.at}" min="0" oninput="updateProcessData(${idx}, 'at', this.value)"></td>
-                    <td><input type="number" value="${p.bt}" min="1" oninput="updateProcessData(${idx}, 'bt', this.value)"></td>
-                    <td><input type="number" value="${p.priority}" min="1" oninput="updateProcessData(${idx}, 'priority', this.value)"></td>
-                    <td><button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="removeProcess(${idx})">刪除</button></td>
-                </tr>
-            `;
-        });
-    }
-
-    function updateProcessData(idx, key, val) {
-        if (key === 'id') {
-            processes[idx].id = val || ('P' + (idx + 1));
-        } else {
-            let num = parseInt(val);
-            processes[idx][key] = isNaN(num) ? 0 : num;
-        }
-        onDataChange();
-    }
-
-    function addProcess() {
-        const nextId = 'P' + (processes.length + 1);
-        processes.push({ id: nextId, at: 0, bt: 4, priority: processes.length + 1 });
-        renderProcessTable();
-        onDataChange();
-    }
-
-    function removeProcess(idx) {
-        if (processes.length <= 1) { alert("至少需要保留一個 Process！"); return; }
-        processes.splice(idx, 1);
-        renderProcessTable();
-        onDataChange();
-    }
-
-    function onAlgoChange() {
-        const algo = document.getElementById('algo').value;
-        document.getElementById('quantum-box').style.display = (algo === 'RR') ? 'block' : 'none';
-        onDataChange();
-    }
-
-    function onDataChange() {
-        updateQuizPrompt();
-        document.getElementById('quiz-feedback-box').style.display = 'none';
-    }
-
-    function updateQuizPrompt() {
-        const algo = document.getElementById('algo').value;
-        const qVal = document.getElementById('quantum').value;
-        let procDesc = processes.map(p => `${p.id}(Arrival=${p.at}, Burst=${p.bt}, Priority=${p.priority})`).join(', ');
-        
-        let algoName = algo;
-        if (algo === 'RR') algoName = `Round Robin (Quantum=${qVal})`;
-        else if (algo === 'PRIORITY') algoName = `Priority 優先權排程 (非搶先)`;
-
-        document.getElementById('quiz-question-text').innerHTML = 
-            `根據你目前的進程數據：<strong>[ ${procDesc} ]</strong><br>` +
-            `若採用 <strong>${algoName}</strong> 演算法，請問 <strong>平均等待時間 (Average Waiting Time)</strong> 為多少？`;
-    }
-
-    function initSimulation() {
-        const algo = document.getElementById('algo').value;
-        const q = parseInt(document.getElementById('quantum').value) || 2;
-        
-        let result = runAlgorithm(algo, processes, q);
-        fullTimeSteps = result.timeSteps;
-        fullGanttBlocks = result.blocks;
-        calculatedProcs = result.procs;
-
-        document.getElementById('avg-wt').innerText = result.avgWT.toFixed(2);
-        document.getElementById('avg-tat').innerText = result.avgTAT.toFixed(2);
-        document.getElementById('output-section').style.display = 'block';
-        document.getElementById('comparison-box').style.display = 'none';
-
-        resetPlay();
-    }
-
-    // 核心排程演算法邏輯
-    function runAlgorithm(algo, procList, quantum) {
-        let procs = JSON.parse(JSON.stringify(procList));
-        let timeSteps = [];
-        let blocks = [];
-        let completed = 0;
-        let n = procs.length;
-
-        procs.forEach(p => { p.remBT = p.bt; p.wt = 0; p.tat = 0; p.completionTime = 0; });
-
-        if (algo === 'FCFS') {
-            procs.sort((a, b) => a.at - b.at);
-            let time = 0;
-            procs.forEach(p => {
-                if (time < p.at) {
-                    blocks.push({ id: 'IDLE', start: time, end: p.at });
-                    while (time < p.at) {
-                        timeSteps.push({ time: time, running: 'IDLE', queue: [] });
-                        time++;
-                    }
-                }
-                let start = time;
-                while (time < start + p.bt) {
-                    let waitingInQueue = procs.filter(x => x.at <= time && x.id !== p.id && x.completionTime === 0 && x.at > start).map(x => `${x.id}(P:${x.priority})`);
-                    timeSteps.push({ time: time, running: p.id, queue: waitingInQueue });
-                    time++;
-                }
-                p.completionTime = time;
-                p.tat = p.completionTime - p.at;
-                p.wt = p.tat - p.bt;
-                blocks.push({ id: p.id, start: start, end: time, priority: p.priority });
-            });
-        } 
-        else if (algo === 'SJF') {
-            let isDone = new Array(n).fill(false);
-            let time = 0;
-            while (completed < n) {
-                let idx = -1, minBt = Infinity;
-                for (let i = 0; i < n; i++) {
-                    if (procs[i].at <= time && !isDone[i] && procs[i].bt < minBt) {
-                        minBt = procs[i].bt; idx = i;
-                    }
-                }
-                if (idx !== -1) {
-                    let p = procs[idx];
-                    let start = time;
-                    while (time < start + p.bt) {
-                        let readyQ = procs.filter((x, i) => x.at <= time && !isDone[i] && i !== idx).map(x => `${x.id}(P:${x.priority})`);
-                        timeSteps.push({ time: time, running: p.id, queue: readyQ });
-                        time++;
-                    }
-                    p.completionTime = time;
-                    p.tat = p.completionTime - p.at;
-                    p.wt = p.tat - p.bt;
-                    isDone[idx] = true; completed++;
-                    blocks.push({ id: p.id, start: start, end: time, priority: p.priority });
-                } else {
-                    timeSteps.push({ time: time, running: 'IDLE', queue: [] });
-                    time++;
-                }
-            }
-        } 
-        else if (algo === 'PRIORITY') {
-            // 優先權排程 (數字越小越優先)
-            let isDone = new Array(n).fill(false);
-            let time = 0;
-            while (completed < n) {
-                let idx = -1, minPrio = Infinity;
-                for (let i = 0; i < n; i++) {
-                    if (procs[i].at <= time && !isDone[i] && procs[i].priority < minPrio) {
-                        minPrio = procs[i].priority; idx = i;
-                    }
-                }
-                if (idx !== -1) {
-                    let p = procs[idx];
-                    let start = time;
-                    while (time < start + p.bt) {
-                        let readyQ = procs.filter((x, i) => x.at <= time && !isDone[i] && i !== idx).map(x => `${x.id}(P:${x.priority})`);
-                        timeSteps.push({ time: time, running: p.id, queue: readyQ });
-                        time++;
-                    }
-                    p.completionTime = time;
-                    p.tat = p.completionTime - p.at;
-                    p.wt = p.tat - p.bt;
-                    isDone[idx] = true; completed++;
-                    blocks.push({ id: p.id, start: start, end: time, priority: p.priority });
-                } else {
-                    timeSteps.push({ time: time, running: 'IDLE', queue: [] });
-                    time++;
-                }
-            }
-        }
-        else if (algo === 'RR') {
-            procs.sort((a, b) => a.at -抱歉剛才程式碼在產出時觸發了系統截斷機制！這裡為你提供 **Task 1 大改版（全中文 + PID / 到達時間 / 執行時間 / 優先權 ↑ 欄位）** 的完整修復程式碼。
-
----
-
-### 🔧 請複製以下完整程式碼至 `task1/index.html`
-
-請直接完全覆蓋掉原本的 `task1/index.html` 檔案：
-
-```html
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task 1 - CPU 排程創意模擬與動態教學</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #0f172a;
-            --border: #cbd5e1;
-        }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; }
-        .container { max-width: 1000px; margin: 0 auto; background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; }
-        .btn-back { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; transition: 0.2s; }
-        .btn-back:hover { background: var(--primary); color: white; }
-        
-        .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
-        
-        /* 進程輸入表格 */
         .process-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; background: white; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
         .process-table th { background: #e2e8f0; color: #334155; padding: 10px; font-size: 0.95rem; text-align: center; }
         .process-table td { padding: 8px; border-top: 1px solid #e2e8f0; text-align: center; }
@@ -452,8 +38,6 @@
         .btn-preset:hover { background: #cbd5e1; }
         
         .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
-        
-        /* 甘特圖與時間軸 */
         .gantt-chart { display: flex; min-height: 75px; border: 2px solid var(--border); border-radius: 8px; overflow-x: auto; background: #ffffff; margin-top: 15px; }
         .gantt-block { display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-weight: bold; position: relative; transition: all 0.3s; min-width: 55px; padding: 4px 0; }
         .block-title { font-size: 15px; font-weight: bold; }
@@ -505,7 +89,7 @@
             </div>
         </div>
 
-        <!-- 全中文表格欄位：PID, Arrival, Burst, Priority ↑ -->
+        <!-- 表格：PID, Arrival, Burst, Priority ↑ -->
         <table class="process-table">
             <thead>
                 <tr>
@@ -521,8 +105,8 @@
         
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; margin-bottom:15px;">
             <span style="font-size:0.85rem; color:#64748b;"><strong>⚡ 快速載入測試案例：</strong></span>
-            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：優先權與 SJF 對比案例 (P1~P3)</button>
-            <button class="btn btn-preset" onclick="loadPreset(2)">案例 2：Round Robin 交錯與輪轉案例 (P1~P4)</button>
+            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：優先權與 SJF 顯著對比案例 (P1~P3)</button>
+            <button class="btn btn-preset" onclick="loadPreset(2)">案例 2：Round Robin 交錯輪轉案例 (P1~P4)</button>
         </div>
 
         <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
@@ -576,7 +160,7 @@
         </div>
     </div>
 
-    <!-- 3. 連動測驗與思路診斷 -->
+    <!-- 3. 連動測驗與思路診斷區 -->
     <div class="quiz-card">
         <h3>💡 數據連動測驗與思路診斷</h3>
         <p id="quiz-question-text" style="font-size:1.05rem;">正在讀取上方進程數據...</p>
@@ -599,10 +183,7 @@
     ];
     const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
 
-    let fullTimeSteps = [];
-    let fullGanttBlocks = [];
-    let currentStep = 0;
-    let timer = null;
+    let fullTimeSteps = [], fullGanttBlocks = [], currentStep = 0, timer = null;
 
     window.onload = function() {
         renderProcessTable();
@@ -634,7 +215,7 @@
         processes.forEach((p, idx) => {
             tbody.innerHTML += `
                 <tr>
-                    <td><input type="text" value="${p.id}" onchange="updateProcessData(${idx}, 'id', this.value)" style="width:65px;"></td>
+                    <td><input type="text" value="${p.id}" oninput="updateProcessData(${idx}, 'id', this.value)" style="width:65px;"></td>
                     <td><input type="number" value="${p.at}" min="0" oninput="updateProcessData(${idx}, 'at', this.value)"></td>
                     <td><input type="number" value="${p.bt}" min="1" oninput="updateProcessData(${idx}, 'bt', this.value)"></td>
                     <td><input type="number" value="${p.priority}" min="1" oninput="updateProcessData(${idx}, 'priority', this.value)"></td>
@@ -646,7 +227,7 @@
 
     function updateProcessData(idx, key, val) {
         if (key === 'id') {
-            processes[idx].id = val || ('P' + (idx + 1));
+            processes[idx].id = val;
         } else {
             let num = parseInt(val);
             processes[idx][key] = isNaN(num) ? 0 : num;
@@ -655,14 +236,22 @@
     }
 
     function addProcess() {
-        const nextId = 'P' + (processes.length + 1);
+        let maxNum = 0;
+        processes.forEach(p => {
+            let n = parseInt(String(p.id).replace(/\D/g, ''));
+            if (!isNaN(n) && n > maxNum) maxNum = n;
+        });
+        let nextId = 'P' + (maxNum + 1);
         processes.push({ id: nextId, at: 0, bt: 4, priority: processes.length + 1 });
         renderProcessTable();
         onDataChange();
     }
 
     function removeProcess(idx) {
-        if (processes.length <= 1) { alert("至少需要保留一個 Process！"); return; }
+        if (processes.length <= 1) {
+            alert("至少需要保留一個 Process！");
+            return;
+        }
         processes.splice(idx, 1);
         renderProcessTable();
         onDataChange();
@@ -684,9 +273,7 @@
         const qVal = document.getElementById('quantum').value;
         let procDesc = processes.map(p => `${p.id}(Arrival=${p.at}, Burst=${p.bt}, Priority=${p.priority})`).join(', ');
         
-        let algoName = algo;
-        if (algo === 'RR') algoName = `Round Robin (Quantum=${qVal})`;
-        else if (algo === 'PRIORITY') algoName = `Priority 優先權排程 (非搶先)`;
+        let algoName = algo === 'RR' ? `Round Robin (Quantum=${qVal})` : (algo === 'PRIORITY' ? 'Priority 優先權排程 (非搶先)' : algo);
 
         document.getElementById('quiz-question-text').innerHTML = 
             `根據你目前的進程數據：<strong>[ ${procDesc} ]</strong><br>` +
@@ -711,369 +298,11 @@
 
     function runAlgorithm(algo, procList, quantum) {
         let procs = JSON.parse(JSON.stringify(procList));
-        let timeSteps = [];
-        let blocks = [];
-        let completed = 0;
-        let n = procs.length;
-
-        procs.forEach(p => { p.remBT = p.bt; p.wt = 0; p.tat = 0; p.completionTime = 0; });
-
-        if (algo === 'FCFS') {
-            procs.sort((a, b) => a.at - b.at);
-            let time = 0;
-            procs.forEach(p => {
-                if (time < p.at) {
-                    blocks.push({ id: 'IDLE', start: time, end: p.at });
-                    while (time < p.at) { timeSteps.push({ time: time, running: 'IDLE', queue: [] }); time++; }
-                }
-                let start = time;
-                while (time < start + p.bt) {
-                    let waitingInQueue = procs.filter(x => x.at <= time && x.id !== p.id && x.completionTime === 0 && x.at > start).map(x => `${x.id}(Pri:${x.priority})`);
-                    timeSteps.push({ time: time, running: p.id, queue: waitingInQueue });
-                    time++;
-                }
-                p.completionTime = time; p.tat = p.completionTime - p.at; p.wt = p.tat - p.bt;
-                blocks.push({ id: p.id, start: start, end: time, priority: p.priority });
-            });
-        } 
-        else if (algo === 'SJF') {
-            let isDone = new Array(n).fill(false);
-            let time = 0;
-            while (completed < n) {
-                let idx = -1, minBt = Infinity;
-                for (let i = 0; i < n; i++) {
-                    if (procs[i].at <= time && !isDone[i] && procs[i].bt < minBt) { minBt = procs[i].bt; idx = i; }
-                }
-                if (idx !== -1) {
-                    let p = procs[idx];
-                    let start = time;
-                    while (time < start + p.bt) {
-                        let readyQ = procs.filter((x, i) => x.at <= time && !isDone[i] && i !== idx).map(x => `${x.id}(BT:${x.bt})`);
-                        timeSteps.push({ time: time, running: p.id, queue: readyQ });
-                        time++;
-                    }
-                    p.completionTime = time; p.tat = p.completionTime - p.at; p.wt = p.tat - p.bt;
-                    isDone[idx] = true; completed++;
-                    blocks.push({ id: p.id, start: start, end: time, priority: p.priority });
-                } else {
-                    timeSteps.push({ time: time, running: 'IDLE', queue: [] });
-                    time++;
-                }
-            }
-        } 
-        else if (algo === 'PRIORITY') {
-            let isDone = new Array(n).fill(false);
-            let time = 0;
-            while (completed < n) {
-                let idx = -1, minPrio = Infinity;
-                for (let i = 0; i < n; i++) {
-                    if (procs[i].at <= time && !isDone[i] && procs[i].priority < minPrio) { minPrio = procs[i].priority; idx = i; }
-                }
-                if (idx !== -1) {
-                    let p = procs[idx];
-                    let start = time;
-                    while (time < start + p.bt) {
-                        let readyQ = procs.filter((x, i) => x.at <= time && !isDone[i] && i !== idx).map(x => `${x.id}(Pri:${x.priority})`);
-                        timeSteps.push({ time: time, running: p.id, queue: readyQ });
-                        time++;
-                    }
-                    p.completionTime = time; p.tat = p.completionTime - p.at; p.wt = p.tat - p.bt;
-                    isDone[idx] = true; completed++;
-                    blocks.push({ id: p.id, start: start, end: time, priority: p.priority });
-                } else {
-                    timeSteps.push({ time: time, running: 'IDLE', queue: [] });
-                    time++;
-                }
-            }
-        }
-        else if (algo === 'RR') {
-            procs.sort((a, b) => a.at - b.at);
-            let time = 0;
-            let queue = [];
-            let visited = new Array(n).fill(false);
-
-            if (n > 0 && procs[0].at > 0) {
-                blocks.push({ id: 'IDLE', start: 0, end: procs[0].這就為你呈上精簡化重構後的完整程式碼，完美解決了長度過長的問題，並包含所有你要求的功能：**PID、到達時間 (Arrival)、執行時間 (Burst)、優先權 (Priority ↑，數字越小越優先)**，以及四大排程演算法（含 **Priority 優先權排程**）！
-
----
-
-### 🔧 請複製以下完整程式碼覆蓋至 `task1/index.html`
-
-```html
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task 1 - CPU 排程創意模擬與動態教學</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #0f172a;
-            --border: #cbd5e1;
-        }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; }
-        .container { max-width: 1000px; margin: 0 auto; background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; }
-        .btn-back { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; transition: 0.2s; }
-        .btn-back:hover { background: var(--primary); color: white; }
-        .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
-        
-        .process-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; background: white; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-        .process-table th { background: #e2e8f0; color: #334155; padding: 10px; font-size: 0.95rem; text-align: center; }
-        .process-table td { padding: 8px; border-top: 1px solid #e2e8f0; text-align: center; }
-        .process-table input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; width: 85px; text-align: center; font-size: 14px; }
-        
-        .btn { padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-dark); }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-secondary { background: #64748b; color: white; }
-        .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        .btn-preset:hover { background: #cbd5e1; }
-        
-        .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
-        .gantt-chart { display: flex; min-height: 75px; border: 2px solid var(--border); border-radius: 8px; overflow-x: auto; background: #ffffff; margin-top: 15px; }
-        .gantt-block { display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-weight: bold; position: relative; transition: all 0.3s; min-width: 55px; padding: 4px 0; }
-        .block-title { font-size: 15px; font-weight: bold; }
-        .block-info { font-size: 10px; opacity: 0.95; margin-top: 2px; font-weight: normal; background: rgba(0,0,0,0.22); padding: 2px 6px; border-radius: 8px; white-space: nowrap; }
-
-        .gantt-timeline { display: flex; min-height: 30px; margin-top: 6px; position: relative; width: 100%; }
-        .timeline-segment { position: relative; border-top: 2px solid #cbd5e1; height: 20px; }
-        .tick-num { position: absolute; top: 4px; font-size: 12px; font-weight: bold; color: #475569; }
-        .tick-start { left: 0; transform: translateX(-50%); }
-        .tick-end { right: 0; transform: translateX(50%); }
-
-        .ready-queue-box { display: flex; align-items: center; gap: 10px; background: #fff; padding: 12px; border-radius: 8px; border: 1px dashed var(--primary); margin-top: 15px; min-height: 40px; }
-        .queue-badge { background: #3b82f6; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.88rem; }
-
-        table.comp-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: center; }
-        table.comp-table th, table.comp-table td { border: 1px solid var(--border); padding: 10px; }
-        table.comp-table th { background: #e2e8f0; }
-
-        .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-top: 30px; }
-        .quiz-feedback { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; line-height: 1.6; }
-        .quiz-correct { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-        .quiz-wrong { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    </style>
-</head>
-<body>
-
-<div class="container">
-    <div class="header">
-        <h2> Task 1: CPU 排程創意模擬與互動測驗</h2>
-        <a href="../index.html" class="btn-back">← 返回首頁</a>
-    </div>
-
-    <!-- 1. 參數輸入區 -->
-    <div class="section-card">
-        <h3>1. 設定進程與排程演算法</h3>
-        <div style="display: flex; gap: 20px; margin-bottom: 15px; align-items: center; flex-wrap: wrap;">
-            <div>
-                <label><strong>排程演算法：</strong></label>
-                <select id="algo" onchange="onAlgoChange()" style="padding: 8px; border-radius:6px; font-size:14px;">
-                    <option value="FCFS">FCFS (先到先服務)</option>
-                    <option value="SJF">SJF (短工作優先 - 非搶先)</option>
-                    <option value="PRIORITY">Priority (優先權排程 - 非搶先)</option>
-                    <option value="RR">Round Robin (輪轉排程)</option>
-                </select>
-            </div>
-            <div id="quantum-box" style="display: none;">
-                <label><strong>Time Quantum (時間單元)：</strong></label>
-                <input type="number" id="quantum" value="2" min="1" oninput="onDataChange()" style="width:65px; padding:7px;">
-            </div>
-        </div>
-
-        <table class="process-table">
-            <thead>
-                <tr>
-                    <th>PID (進程編號)</th>
-                    <th>Arrival (到達時間)</th>
-                    <th>Burst (執行時間)</th>
-                    <th>Priority ↑ (優先權，數字越小越優先)</th>
-                    <th>操作</th>
-                </tr>
-            </thead>
-            <tbody id="process-tbody"></tbody>
-        </table>
-        
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; margin-bottom:15px;">
-            <span style="font-size:0.85rem; color:#64748b;"><strong>⚡ 快速載入測試案例：</strong></span>
-            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：優先權與 SJF 對比案例 (P1~P3)</button>
-            <button class="btn btn-preset" onclick="loadPreset(2)">案例 2：Round Robin 交錯與輪轉案例 (P1~P4)</button>
-        </div>
-
-        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-secondary" onclick="addProcess()">＋ 新增進程 (Process)</button>
-            <button class="btn btn-primary" onclick="initSimulation()">🚀 開始模擬與動畫</button>
-            <button class="btn btn-success" onclick="compareAllAlgorithms()">📊 比較所有演算法結果</button>
-        </div>
-    </div>
-
-    <!-- 2. 甘特圖與 Ready Queue 區 -->
-    <div class="section-card" id="output-section" style="display: none;">
-        <h3>2. 動態甘特圖與 Ready Queue 模擬</h3>
-        
-        <div class="controls-bar">
-            <button class="btn btn-secondary" onclick="stepPrev()">⏮️ 上一步</button>
-            <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">▶️ 自動播放</button>
-            <button class="btn btn-secondary" onclick="stepNext()">⏭️ 下一步</button>
-            <button class="btn btn-danger" onclick="resetPlay()">🔄 重置</button>
-            <span style="margin-left: 15px;"><strong>當前時間 (Time Tick)：</strong> <strong id="current-step-time" style="color:var(--primary); font-size:1.2rem;">0</strong></span>
-        </div>
-
-        <div>
-            <strong>🌀 即時 Ready Queue (排隊等待中的進程)：</strong>
-            <div id="ready-queue" class="ready-queue-box">
-                <span style="color:#94a3b8;">當前 Queue 為空或無等待進程</span>
-            </div>
-        </div>
-
-        <h4 style="margin-top:20px; margin-bottom:5px;">📊 Gantt Chart (甘特圖與時間軸)：</h4>
-        <div id="gantt-chart" class="gantt-chart"></div>
-        <div id="gantt-timeline" class="gantt-timeline"></div>
-
-        <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-top:20px;">
-            <h4>目前演算法統計結果：</h4>
-            <p>平均等待時間 (Average Waiting Time)：<strong id="avg-wt" style="color:var(--primary); font-size:1.3rem;">0</strong></p>
-            <p>平均周轉時間 (Average Turnaround Time)：<strong id="avg-tat" style="color:var(--success); font-size:1.1rem;">0</strong></p>
-        </div>
-
-        <div id="comparison-box" style="display: none; margin-top: 20px;">
-            <h4>📈 四大演算法結果綜合比較表：</h4>
-            <table class="comp-table">
-                <thead>
-                    <tr>
-                        <th>演算法</th>
-                        <th>平均 Waiting Time (等待)</th>
-                        <th>平均 Turnaround Time (周轉)</th>
-                    </tr>
-                </thead>
-                <tbody id="comp-tbody"></tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- 3. 連動測驗 -->
-    <div class="quiz-card">
-        <h3>💡 數據連動測驗與思路診斷</h3>
-        <p id="quiz-question-text" style="font-size:1.05rem;">正在讀取上方進程數據...</p>
-        
-        <div style="display: flex; gap: 10px; margin-top: 15px; align-items: center; flex-wrap: wrap;">
-            <label><strong>請輸入你的計算答案：</strong></label>
-            <input type="number" id="quiz-user-input" step="0.01" placeholder="例: 3.67" style="padding: 9px; border-radius: 6px; border: 1px solid var(--border); width: 130px;">
-            <button class="btn btn-primary" onclick="evaluateUserAnswer()">送出答案並診斷思路</button>
-        </div>
-
-        <div id="quiz-feedback-box" class="quiz-feedback"></div>
-    </div>
-</div>
-
-<script>
-    let processes = [
-        { id: 'P1', at: 0, bt: 5, priority: 2 },
-        { id: 'P2', at: 1, bt: 3, priority: 1 },
-        { id: 'P3', at: 2, bt: 8, priority: 3 }
-    ];
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
-
-    let fullTimeSteps = [], fullGanttBlocks = [], currentStep = 0, timer = null;
-
-    window.onload = function() { renderProcessTable(); updateQuizPrompt(); };
-
-    function loadPreset(type) {
-        if (type === 1) {
-            processes = [
-                { id: 'P1', at: 0, bt: 8, priority: 3 },
-                { id: 'P2', at: 1, bt: 4, priority: 1 },
-                { id: 'P3', at: 2, bt: 2, priority: 2 }
-            ];
-        } else if (type === 2) {
-            processes = [
-                { id: 'P1', at: 0, bt: 5, priority: 2 },
-                { id: 'P2', at: 1, bt: 3, priority: 1 },
-                { id: 'P3', at: 2, bt: 8, priority: 4 },
-                { id: 'P4', at: 3, bt: 2, priority: 3 }
-            ];
-        }
-        renderProcessTable(); onDataChange();
-    }
-
-    function renderProcessTable() {
-        const tbody = document.getElementById('process-tbody');
-        tbody.innerHTML = '';
-        processes.forEach((p, idx) => {
-            tbody.innerHTML += `
-                <tr>
-                    <td><input type="text" value="${p.id}" onchange="updateProcessData(${idx}, 'id', this.value)" style="width:65px;"></td>
-                    <td><input type="number" value="${p.at}" min="0" oninput="updateProcessData(${idx}, 'at', this.value)"></td>
-                    <td><input type="number" value="${p.bt}" min="1" oninput="updateProcessData(${idx}, 'bt', this.value)"></td>
-                    <td><input type="number" value="${p.priority}" min="1" oninput="updateProcessData(${idx}, 'priority', this.value)"></td>
-                    <td><button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="removeProcess(${idx})">刪除</button></td>
-                </tr>
-            `;
-        });
-    }
-
-    function updateProcessData(idx, key, val) {
-        if (key === 'id') processes[idx].id = val || ('P' + (idx + 1));
-        else processes[idx][key] = isNaN(parseInt(val)) ? 0 : parseInt(val);
-        onDataChange();
-    }
-
-    function addProcess() {
-        processes.push({ id: 'P' + (processes.length + 1), at: 0, bt: 4, priority: processes.length + 1 });
-        renderProcessTable(); onDataChange();
-    }
-
-    function removeProcess(idx) {
-        if (processes.length <= 1) { alert("至少需要保留一個 Process！"); return; }
-        processes.splice(idx, 1);
-        renderProcessTable(); onDataChange();
-    }
-
-    function onAlgoChange() {
-        const algo = document.getElementById('algo').value;
-        document.getElementById('quantum-box').style.display = (algo === 'RR') ? 'block' : 'none';
-        onDataChange();
-    }
-
-    function onDataChange() { updateQuizPrompt(); document.getElementById('quiz-feedback-box').style.display = 'none'; }
-
-    function updateQuizPrompt() {
-        const algo = document.getElementById('algo').value, qVal = document.getElementById('quantum').value;
-        let procDesc = processes.map(p => `${p.id}(Arrival=${p.at}, Burst=${p.bt}, Priority=${p.priority})`).join(', ');
-        let algoName = algo === 'RR' ? `Round Robin (Quantum=${qVal})` : (algo === 'PRIORITY' ? 'Priority 優先權排程 (非搶先)' : algo);
-        document.getElementById('quiz-question-text').innerHTML = 
-            `根據目前進程數據：<strong>[ ${procDesc} ]</strong><br>` +
-            `若採用 <strong>${algoName}</strong> 演算法，請問 <strong>平均等待時間 (Average Waiting Time)</strong> 為多少？`;
-    }
-
-    function initSimulation() {
-        const algo = document.getElementById('algo').value, q = parseInt(document.getElementById('quantum').value) || 2;
-        let result = runAlgorithm(algo, processes, q);
-        fullTimeSteps = result.timeSteps; fullGanttBlocks = result.blocks;
-        document.getElementById('avg-wt').innerText = result.avgWT.toFixed(2);
-        document.getElementById('avg-tat').innerText = result.avgTAT.toFixed(2);
-        document.getElementById('output-section').style.display = 'block';
-        document.getElementById('comparison-box').style.display = 'none';
-        resetPlay();
-    }
-
-    function runAlgorithm(algo, procList, quantum) {
-        let procs = JSON.parse(JSON.stringify(procList));
         let timeSteps = [], blocks = [], completed = 0, n = procs.length, time = 0;
         procs.forEach(p => { p.remBT = p.bt; p.wt = 0; p.tat = 0; p.completionTime = 0; });
 
         if (algo === 'FCFS') {
-            procs.sort((a,b) => a.at - b.at);
+            procs.sort((a, b) => a.at - b.at);
             procs.forEach(p => {
                 if (time < p.at) {
                     blocks.push({ id: 'IDLE', start: time, end: p.at });
@@ -1081,14 +310,15 @@
                 }
                 let st = time;
                 while (time < st + p.bt) {
-                    let qList = procs.filter(x => x.at <= time && x.id !== p.id && x.completionTime === 0 && x.at > st).map(x => `${x.id}(Pri:${x.priority})`);
+                    let qList = procs.filter(x => x.at <= time && x.id !== p.id && x.completionTime === 0 && x.at > st).map(x => `${x.id}(P:${x.priority})`);
                     timeSteps.push({ time: time, running: p.id, queue: qList });
                     time++;
                 }
                 p.completionTime = time; p.tat = p.completionTime - p.at; p.wt = p.tat - p.bt;
                 blocks.push({ id: p.id, start: st, end: time, priority: p.priority });
             });
-        } else if (algo === 'SJF' || algo === 'PRIORITY') {
+        } 
+        else if (algo === 'SJF' || algo === 'PRIORITY') {
             let done = new Array(n).fill(false);
             while (completed < n) {
                 let idx = -1, minVal = Infinity;
@@ -1111,14 +341,14 @@
                     time++;
                 }
             }
-        } else if (algo === 'RR') {
-            procs.sort((a,b) => a.at - b.at);
+        } 
+        else if (algo === 'RR') {
+            procs.sort((a, b) => a.at - b.at);
             let queue = [], visited = new Array(n).fill(false);
-            if (n > 0 && procs[0].at > 0) {
-                blocks.push({ id: 'IDLE', start: 0, end: procs[0].at });
-                while (time < procs[0].at) { timeSteps.push({ time: time, running: 'IDLE', queue: [] }); time++; }
+            
+            for (let i = 0; i < n; i++) {
+                if (procs[i].at <= time && !visited[i]) { queue.push(i); visited[i] = true; }
             }
-            if (n > 0 && procs[0].at <= time) { queue.push(0); visited[0] = true; }
 
             while (completed < n) {
                 if (queue.length === 0) {
@@ -1135,7 +365,7 @@
                 }
                 let idx = queue.shift(), p = procs[idx], exec = Math.min(p.remBT, quantum), st = time;
                 for (let step = 0; step < exec; step++) {
-                    timeSteps.push({ time: time, running: p.id, queue: queue.map(i => procs[i].id) });
+                    timeSteps.push({ time: time, running: p.id, queue: queue.map(i => `${procs[i].id}(P:${procs[i].priority})`) });
                     time++; p.remBT--;
                     for (let i = 0; i < n; i++) {
                         if (!visited[i] && procs[i].at <= time) { queue.push(i); visited[i] = true; }
@@ -1174,7 +404,7 @@
                 div.className = 'gantt-block'; div.style.flex = duration;
                 if (block.id === 'IDLE') div.style.background = '#94a3b8';
                 else {
-                    let pNum = parseInt(block.id.replace(/\D/g,'')) || (i + 1);
+                    let pNum = parseInt(String(block.id).replace(/\D/g,'')) || (i + 1);
                     div.style.background = colors[(pNum - 1) % colors.length];
                 }
                 let prioTag = block.priority !== undefined ? ` (優先權:${block.priority})` : '';
