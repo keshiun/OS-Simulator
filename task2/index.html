@@ -33,7 +33,6 @@
         .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
         .btn-preset:hover { background: #cbd5e1; }
         
-        /* 停用按鈕樣式 */
         .btn:disabled { opacity: 0.45; cursor: not-allowed !important; filter: grayscale(40%); }
 
         .os-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-bottom: 15px; }
@@ -183,6 +182,10 @@
         document.getElementById('t1-reg').innerText = '-';
         document.getElementById('t2-reg').innerText = '-';
         
+        // 🌟 修復：重置時清空測驗輸入框與反饋
+        document.getElementById('quiz-user-input').value = '';
+        document.getElementById('quiz-feedback-box').style.display = 'none';
+
         const mode = document.getElementById('sync-mode').value;
         const badge = document.getElementById('os-scenario-badge');
         const isMutex = (mode === 'MUTEX');
@@ -207,7 +210,6 @@
         }
 
         document.getElementById('log-box').innerHTML = `--- 系統已重置：Counter = 0, R1 = -, R2 = - [${isMutex ? 'Mutex 互斥鎖' : '無鎖'} 模式] ---`;
-        document.getElementById('quiz-feedback-box').style.display = 'none';
     }
 
     function logMessage(msg) {
@@ -259,6 +261,7 @@
             }
         }
 
+        // 🌟 修復：僅檢查暫存器是否已執行過 LOAD，移除強迫先執行 ADD 的順序限制
         if (tNum === 1) {
             if (action === 'LOAD') {
                 t1Reg = sharedCounter;
@@ -270,7 +273,7 @@
                 document.getElementById('t1-reg').innerText = t1Reg;
                 logMessage(`[Thread 1] 執行 ADD：R1 數值加一 ➔ R1 = ${t1Reg}`);
             } else if (action === 'STORE') {
-                if (t1Reg === null) { alert("請先執行 LOAD 與 ADD 後再寫回！"); return; }
+                if (t1Reg === null) { alert("請先執行 LOAD 讀取數值到 R1！"); return; }
                 sharedCounter = t1Reg;
                 document.getElementById('shared-counter').innerText = sharedCounter;
                 logMessage(`[Thread 1] 執行 STORE：將 R1 (${t1Reg}) 寫回 Counter ➔ Counter = ${sharedCounter}`);
@@ -286,7 +289,7 @@
                 document.getElementById('t2-reg').innerText = t2Reg;
                 logMessage(`[Thread 2] 執行 ADD：R2 數值加一 ➔ R2 = ${t2Reg}`);
             } else if (action === 'STORE') {
-                if (t2Reg === null) { alert("請先執行 LOAD 與 ADD 後再寫回！"); return; }
+                if (t2Reg === null) { alert("請先執行 LOAD 讀取數值到 R2！"); return; }
                 sharedCounter = t2Reg;
                 document.getElementById('shared-counter').innerText = sharedCounter;
                 logMessage(`[Thread 2] 執行 STORE：將 R2 (${t2Reg}) 寫回 Counter ➔ Counter = ${sharedCounter}`);
