@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task 1 - CPU 排程創意模擬與互動教學</title>
+    <title>Task 1 - CPU 排程創意模擬與互動偵錯挑戰</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -11,16 +11,18 @@
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
+            --purple: #8b5cf6;
             --bg: #f8fafc;
             --card-bg: #ffffff;
             --text: #0f172a;
             --border: #cbd5e1;
         }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; }
-        .container { max-width: 1000px; margin: 0 auto; background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); }
+        .container { max-width: 1050px; margin: 0 auto; background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); }
         .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; }
         .btn-back { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; transition: 0.2s; }
         .btn-back:hover { background: var(--primary); color: white; }
+        
         .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
         
         .process-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; background: white; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
@@ -28,16 +30,18 @@
         .process-table td { padding: 8px; border-top: 1px solid #e2e8f0; text-align: center; }
         .process-table input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; width: 85px; text-align: center; font-size: 14px; }
         
-        .btn { padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn { padding: 9px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 0.9rem; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
         .btn-danger { background: var(--danger); color: white; }
+        .btn-purple { background: var(--purple); color: white; }
         .btn-secondary { background: #64748b; color: white; }
         .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
         .btn-preset:hover { background: #cbd5e1; }
         
-        .os-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
+        .os-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-bottom: 15px; }
         .badge-warning { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
         .badge-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
         .badge-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
@@ -54,18 +58,25 @@
         .tick-start { left: 0; transform: translateX(-50%); }
         .tick-end { right: 0; transform: translateX(50%); }
 
-        .ready-queue-box { display: flex; align-items: center; gap: 10px; background: #fff; padding: 12px; border-radius: 8px; border: 1px dashed var(--primary); margin-top: 15px; min-height: 40px; }
+        .ready-queue-box { display: flex; align-items: center; gap: 10px; background: #fff; padding: 12px; border-radius: 8px; border: 1px dashed var(--primary); margin-top: 10px; min-height: 40px; flex-wrap: wrap; }
         .queue-badge { background: #3b82f6; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.88rem; }
 
-        table.comp-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: center; }
+        .reason-card { background: #ffffff; border: 2px dashed var(--primary); border-radius: 10px; padding: 14px 18px; margin-top: 18px; line-height: 1.6; }
+
+        table.comp-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: center; background: white; }
         table.comp-table th, table.comp-table td { border: 1px solid var(--border); padding: 10px; }
         table.comp-table th { background: #e2e8f0; }
+        .winner-row { background: #dcfce7 !important; font-weight: bold; }
+
+        .challenge-card { background: #fff; border: 2px solid var(--purple); border-radius: 12px; padding: 20px; margin-top: 20px; }
+        .choice-btn-group { display: flex; gap: 12px; margin-top: 15px; flex-wrap: wrap; }
+        .choice-btn { padding: 12px 24px; font-size: 1.05rem; border-radius: 10px; cursor: pointer; border: 2px solid var(--purple); background: white; color: var(--purple); font-weight: bold; transition: 0.2s; }
+        .choice-btn:hover { background: var(--purple); color: white; transform: translateY(-2px); }
 
         .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-top: 30px; }
         .quiz-feedback { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; line-height: 1.6; }
         .quiz-correct { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
         .quiz-wrong { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-        .step-diag-box { margin-top: 12px; background: #ffffff; padding: 12px; border-radius: 8px; border: 1px dashed #cbd5e1; }
         .solution-box { margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #94a3b8; display: none; }
     </style>
 </head>
@@ -73,7 +84,7 @@
 
 <div class="container">
     <div class="header">
-        <h2> Task 1: CPU 排程創意模擬與互動測驗</h2>
+        <h2> Task 1: CPU 排程創意模擬與互動偵錯挑戰</h2>
         <a href="../index.html" class="btn-back">← 返回首頁</a>
     </div>
 
@@ -91,7 +102,7 @@
                 </select>
             </div>
             <div id="quantum-box" style="display: none;">
-                <label><strong>Time Quantum (時間單元)：</strong></label>
+                <label><strong>Time Quantum (時間片)：</strong></label>
                 <input type="number" id="quantum" value="2" min="1" oninput="onDataChange()" style="width:65px; padding:7px;">
             </div>
         </div>
@@ -102,7 +113,7 @@
                     <th>PID (進程編號)</th>
                     <th>Arrival (到達時間)</th>
                     <th>Burst (執行時間)</th>
-                    <th>Priority ↑ (優先權，數字越小越優先)</th>
+                    <th>Priority ↑ (數字越小越優先)</th>
                     <th>操作</th>
                 </tr>
             </thead>
@@ -111,19 +122,41 @@
         
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; margin-bottom:15px;">
             <span style="font-size:0.85rem; color:#64748b;"><strong>⚡ 快速載入 OS 情境案例：</strong></span>
-            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：Convoy Effect 護航效應 (P1大Burst)</button>
+            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：Convoy Effect 護航效應</button>
             <button class="btn btn-preset" onclick="loadPreset(2)">案例 2：Priority 飢餓與 SJF 優化對比</button>
-            <button class="btn btn-preset" onclick="loadPreset(3)">案例 3：Round Robin 時間片切換案例</button>
+            <button class="btn btn-preset" onclick="loadPreset(3)">案例 3：Round Robin 時間片輪轉</button>
         </div>
 
         <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-secondary" onclick="addProcess()">＋ 新增進程 (Process)</button>
-            <button class="btn btn-primary" onclick="initSimulation()">🚀 開始模擬與動畫</button>
-            <button class="btn btn-success" onclick="compareAllAlgorithms()">📊 比較所有演算法結果</button>
+            <button class="btn btn-secondary" onclick="addProcess()">＋ 新增進程</button>
+            <button class="btn btn-primary" onclick="initSimulation()">🚀 自動播放甘特圖</button>
+            <button class="btn btn-purple" onclick="startChallengeMode()">🎮 換你當 CPU 排程器！(互動偵錯模式)</button>
+            <button class="btn btn-success" onclick="compareAllAlgorithms()">⚔️ 演算法對戰與勝負比對</button>
         </div>
     </div>
 
-    <!-- 2. 甘特圖與 OS 情境展示 -->
+    <!-- 2. 手動互動偵錯模式區 (Challenge Section) -->
+    <div class="section-card" id="challenge-section" style="display: none;">
+        <h3 style="color: var(--purple);">🎮 換你當 CPU 排程器！ (互動偵錯模式)</h3>
+        <p>目前演算法：<strong><span id="challenge-algo-name" style="color:var(--purple);"></span></strong> | 當前時間：<strong>Time Tick = <span id="challenge-time-tick" style="font-size:1.4rem; color:var(--primary); font-weight:bold;">0</span></strong></p>
+
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+            <strong>🌀 目前已到達 Ready Queue 等待中的進程 (依排隊順序)：</strong>
+            <div id="challenge-ready-queue" class="ready-queue-box"></div>
+        </div>
+
+        <div class="challenge-card">
+            <h4 id="challenge-prompt-text" style="margin:0 0 10px 0;">👉 請選擇下一個要派上 CPU 執行的進程：</h4>
+            <div id="challenge-choices" class="choice-btn-group"></div>
+            <div id="challenge-feedback" style="margin-top:15px; font-weight:bold; font-size:1.05rem;"></div>
+        </div>
+
+        <h4 style="margin-top:20px; margin-bottom:5px;">📊 當前你排出的甘特圖進度：</h4>
+        <div id="challenge-gantt-chart" class="gantt-chart"></div>
+        <div id="challenge-gantt-timeline" class="gantt-timeline"></div>
+    </div>
+
+    <!-- 3. 甘特圖與動畫展示區 -->
     <div class="section-card" id="output-section" style="display: none;">
         <h3>2. 動態甘特圖與 Ready Queue 模擬</h3>
         
@@ -144,6 +177,12 @@
             </div>
         </div>
 
+        <!-- 教學排程原因說明面板 -->
+        <div class="reason-card">
+            <strong>💡 本步驟 CPU 排程決策解析 (Scheduling Reason)：</strong>
+            <div id="step-reason-box" style="margin-top: 5px; font-size: 0.98rem; color: #1e293b;">-</div>
+        </div>
+
         <h4 style="margin-top:20px; margin-bottom:5px;">📊 Gantt Chart (甘特圖與時間軸)：</h4>
         <div id="gantt-chart" class="gantt-chart"></div>
         <div id="gantt-timeline" class="gantt-timeline"></div>
@@ -155,13 +194,15 @@
         </div>
 
         <div id="comparison-box" style="display: none; margin-top: 20px;">
-            <h4>📈 四大演算法結果綜合比較表：</h4>
+            <h3>⚔️ 四大演算法對戰比對</h3>
             <table class="comp-table">
                 <thead>
                     <tr>
+                        <th>評比結果</th>
                         <th>演算法</th>
                         <th>平均 Waiting Time (等待)</th>
                         <th>平均 Turnaround Time (周轉)</th>
+                        <th>評語與 OS 特性</th>
                     </tr>
                 </thead>
                 <tbody id="comp-tbody"></tbody>
@@ -169,7 +210,7 @@
         </div>
     </div>
 
-    <!-- 3. 互動測驗與分步診斷 -->
+    <!-- 4. 數據連動測驗 -->
     <div class="quiz-card">
         <h3>💡 數據連動測驗與分步診斷</h3>
         <p id="quiz-question-text" style="font-size:1.05rem;">正在讀取上方進程數據...</p>
@@ -193,10 +234,58 @@
     const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
 
     let fullTimeSteps = [], fullGanttBlocks = [], currentStep = 0, timer = null;
+    let chalTimeoutId = null;
+
+    // 挑戰模式純狀態
+    let chalTime = 0;
+    let chalProcs = [];
+    let chalGanttBlocks = [];
+    let chalRRQueue = [];
+    let chalRRVisited = [];
 
     window.onload = function() { renderProcessTable(); updateQuizPrompt(); };
 
+    function validateInputs() {
+        if (!processes || processes.length === 0) return "請至少新增一個進程！";
+        
+        let pidSet = new Set();
+        for (let i = 0; i < processes.length; i++) {
+            let p = processes[i];
+            let pidStr = String(p.id || '').trim();
+            if (!pidStr) return `第 ${i + 1} 個進程的 PID 不能為空！`;
+            if (pidSet.has(pidStr)) return `進程 PID 「${pidStr}」重複！請確保每一個 PID 都是獨一無二的名稱。`;
+            pidSet.add(pidStr);
+
+            if (isNaN(p.at) || p.at < 0 || !Number.isInteger(p.at)) {
+                return `進程 ${pidStr} 的 Arrival Time (到達時間) 必須為大於或等於 0 的整數！`;
+            }
+            if (isNaN(p.bt) || p.bt < 1 || !Number.isInteger(p.bt)) {
+                return `進程 ${pidStr} 的 Burst Time (執行時間) 必須為大於或等於 1 的整數！`;
+            }
+            if (isNaN(p.priority) || p.priority < 1 || !Number.isInteger(p.priority)) {
+                return `進程 ${pidStr} 的 Priority (優先權) 必須為大於或等於 1 的整數！`;
+            }
+        }
+
+        const algo = document.getElementById('algo').value;
+        if (algo === 'RR') {
+            let q = parseInt(document.getElementById('quantum').value);
+            if (isNaN(q) || q < 1 || !Number.isInteger(q)) {
+                return "Time Quantum (時間片) 必須為大於或等於 1 的整數！";
+            }
+        }
+        return null;
+    }
+
+    function clearAllTimers() {
+        if (timer) { clearInterval(timer); timer = null; }
+        if (chalTimeoutId) { clearTimeout(chalTimeoutId); chalTimeoutId = null; }
+        const playBtn = document.getElementById('btn-play');
+        if (playBtn) playBtn.innerText = '▶️ 自動播放';
+    }
+
     function loadPreset(type) {
+        clearAllTimers();
         if (type === 1) {
             processes = [
                 { id: 'P1', at: 0, bt: 12, priority: 2 },
@@ -237,7 +326,7 @@
     }
 
     function updateProcessData(idx, key, val) {
-        if (key === 'id') processes[idx].id = val;
+        if (key === 'id') processes[idx].id = val.trim();
         else processes[idx][key] = isNaN(parseInt(val)) ? 0 : parseInt(val);
         onDataChange();
     }
@@ -264,9 +353,21 @@
         onDataChange();
     }
 
-    function onDataChange() { updateQuizPrompt(); document.getElementById('quiz-feedback-box').style.display = 'none'; }
+    function onDataChange() { 
+        clearAllTimers();
+        document.getElementById('challenge-section').style.display = 'none';
+        document.getElementById('output-section').style.display = 'none';
+        updateQuizPrompt(); 
+        document.getElementById('quiz-feedback-box').style.display = 'none'; 
+    }
 
     function updateQuizPrompt() {
+        const err = validateInputs();
+        if (err) {
+            document.getElementById('quiz-question-text').innerHTML = `<span style="color:red; font-weight:bold;">⚠️ ${err}</span>`;
+            return;
+        }
+
         const algo = document.getElementById('algo').value, qVal = document.getElementById('quantum').value;
         let procDesc = processes.map(p => `${p.id}(Arrival=${p.at}, Burst=${p.bt}, Priority=${p.priority})`).join(', ');
         let algoName = algo === 'RR' ? `Round Robin (Quantum=${qVal})` : (algo === 'PRIORITY' ? 'Priority 優先權排程 (非搶先)' : algo);
@@ -279,23 +380,29 @@
     function updateOSBadge(algo, result) {
         const badgeBox = document.getElementById('os-scenario-badge');
         let html = '';
-        if (algo === 'FCFS' && result.procs.length > 1 && result.procs[0].bt >= 8) {
-            html = `<div class="os-badge badge-warning">⚠️ 觸發 OS 情境：<strong>護航效應 (Convoy Effect)</strong>！長進程 ${result.procs[0].id} (Burst=${result.procs[0].bt}) 在前，導致後方短進程等待時間暴增。</div>`;
+        if (algo === 'FCFS' && result.procs.length > 1 && result.procs.some(p => p.bt >= 8)) {
+            let longProc = result.procs.find(p => p.bt >= 8);
+            html = `<div class="os-badge badge-warning">⚠️ 觸發 OS 情境：<strong>護航效應 (Convoy Effect)</strong>！長進程 ${longProc ? longProc.id : ''} 在前，導致後方短進程等待時間暴增。</div>`;
         } else if (algo === 'SJF') {
             html = `<div class="os-badge badge-success">✨ OS 排程理論：<strong>SJF 能證明給出最小的平均等待時間 (Optimal Avg Waiting Time)</strong>。</div>`;
         } else if (algo === 'PRIORITY') {
-            html = `<div class="os-badge badge-warning">⚠️ OS 風險提示：<strong>飢餓問題 (Starvation)</strong>！若持續有高優先權進程到達，低優先權進程可能永遠無法取得 CPU。</div>`;
+            html = `<div class="os-badge badge-warning">⚠️ OS 風險提示：<strong>飢餓問題 (Starvation)</strong>！若高優先權進程持續在低優先權進程取得 CPU 前到達，低優先權進程可能長時間等待。</div>`;
         } else if (algo === 'RR') {
-            html = `<div class="os-badge badge-info">⏱️ OS 機制提示：<strong>時間片輪轉 (Round Robin)</strong> 能提供良好的響應時間 (Response Time)，但太小的 Quantum 會增加系統上下文切換 (Context Switch) 成本。</div>`;
+            html = `<div class="os-badge badge-info">⏱️ OS 機制提示：<strong>時間片輪轉 (Round Robin)</strong> 能提供良好的響應時間，但 Quantum 太小會增加系統 Context Switch 成本。</div>`;
         }
         badgeBox.innerHTML = html;
     }
 
     function initSimulation() {
+        const err = validateInputs();
+        if (err) { alert(`⚠️ 輸入格式錯誤：\n${err}`); return; }
+
+        clearAllTimers();
         const algo = document.getElementById('algo').value, q = parseInt(document.getElementById('quantum').value) || 2;
         let result = runAlgorithm(algo, processes, q);
         fullTimeSteps = result.timeSteps; fullGanttBlocks = result.blocks;
 
+        document.getElementById('challenge-section').style.display = 'none';
         updateOSBadge(algo, result);
         document.getElementById('avg-wt').innerText = result.avgWT.toFixed(2);
         document.getElementById('avg-tat').innerText = result.avgTAT.toFixed(2);
@@ -306,26 +413,26 @@
 
     function runAlgorithm(algo, procList, quantum) {
         let procs = JSON.parse(JSON.stringify(procList));
+        procs.forEach((p, idx) => { p.origIdx = idx; p.remBT = p.bt; p.wt = 0; p.tat = 0; p.completionTime = 0; });
         let timeSteps = [], blocks = [], completed = 0, n = procs.length, time = 0;
-        procs.forEach(p => { p.remBT = p.bt; p.wt = 0; p.tat = 0; p.completionTime = 0; });
 
         if (algo === 'FCFS') {
-            procs.sort((a, b) => a.at - b.at);
+            procs.sort((a, b) => (a.at !== b.at ? a.at - b.at : a.origIdx - b.origIdx));
             let done = new Array(n).fill(false);
             procs.forEach((p, procIdx) => {
                 if (time < p.at) {
                     blocks.push({ id: 'IDLE', start: time, end: p.at });
                     while (time < p.at) {
                         let qList = procs.filter((x, i) => x.at <= time && !done[i]).map(x => `${x.id}(P:${x.priority})`);
-                        timeSteps.push({ time: time, running: 'IDLE', queue: qList });
+                        timeSteps.push({ time: time, running: 'IDLE', queue: qList, reason: `時段 ${time}s ~ ${p.at}s 尚無進程到達，CPU 空轉 (IDLE)。` });
                         time++;
                     }
                 }
                 let st = time;
+                let reason = `Time ${st}s：在 FCFS 規則下，進程 <strong>${p.id}</strong> 最早到達 (Arrival=${p.at})，獲得 CPU 執行 ${p.bt}s。`;
                 while (time < st + p.bt) {
-                    // 🌟 修復 1：改用索引 (i !== procIdx) 與完成狀態 (!done[i]) 篩選，徹底避免 PID 重複或誤濾問題
                     let qList = procs.filter((x, i) => x.at <= time && !done[i] && i !== procIdx).map(x => `${x.id}(P:${x.priority})`);
-                    timeSteps.push({ time: time, running: p.id, queue: qList });
+                    timeSteps.push({ time: time, running: p.id, queue: qList, reason: reason });
                     time++;
                 }
                 p.completionTime = time; p.tat = p.completionTime - p.at; p.wt = p.tat - p.bt;
@@ -336,16 +443,29 @@
         else if (algo === 'SJF' || algo === 'PRIORITY') {
             let done = new Array(n).fill(false);
             while (completed < n) {
-                let idx = -1, minVal = Infinity;
+                let readyList = [];
                 for (let i = 0; i < n; i++) {
-                    let val = algo === 'SJF' ? procs[i].bt : procs[i].priority;
-                    if (procs[i].at <= time && !done[i] && val < minVal) { minVal = val; idx = i; }
+                    if (procs[i].at <= time && !done[i]) readyList.push({ proc: procs[i], idx: i });
                 }
-                if (idx !== -1) {
-                    let p = procs[idx], st = time;
+
+                if (readyList.length > 0) {
+                    readyList.sort((a, b) => {
+                        let valA = algo === 'SJF' ? a.proc.bt : a.proc.priority;
+                        let valB = algo === 'SJF' ? b.proc.bt : b.proc.priority;
+                        if (valA !== valB) return valA - valB;
+                        if (a.proc.at !== b.proc.at) return a.proc.at - b.proc.at;
+                        return a.proc.origIdx - b.proc.origIdx;
+                    });
+
+                    let selected = readyList[0];
+                    let idx = selected.idx, p = selected.proc, st = time;
+                    let reason = algo === 'SJF' 
+                        ? `Time ${st}s：Ready Queue 中 Burst Time 最短的是 <strong>${p.id}</strong> (BT=${p.bt})，獲得 CPU 執行。`
+                        : `Time ${st}s：Ready Queue 中優先權最高 (數字最小) 的是 <strong>${p.id}</strong> (Priority=${p.priority})，獲配 CPU。`;
+
                     while (time < st + p.bt) {
                         let qList = procs.filter((x, i) => x.at <= time && !done[i] && i !== idx).map(x => `${x.id}(P:${x.priority})`);
-                        timeSteps.push({ time: time, running: p.id, queue: qList });
+                        timeSteps.push({ time: time, running: p.id, queue: qList, reason: reason });
                         time++;
                     }
                     p.completionTime = time; p.tat = p.completionTime - p.at; p.wt = p.tat - p.bt;
@@ -357,16 +477,15 @@
                     } else {
                         blocks.push({ id: 'IDLE', start: time, end: time + 1 });
                     }
-                    timeSteps.push({ time: time, running: 'IDLE', queue: [] });
+                    timeSteps.push({ time: time, running: 'IDLE', queue: [], reason: `Time ${time}s：CPU 空轉 (IDLE)，等待後續進程到達。` });
                     time++;
                 }
             }
         } 
         else if (algo === 'RR') {
-            procs.sort((a, b) => a.at - b.at);
+            procs.sort((a, b) => (a.at !== b.at ? a.at - b.at : a.origIdx - b.origIdx));
             let queue = [], visited = new Array(n).fill(false);
 
-            // 🌟 修復 2：先掃描 time=0 到達的進程
             for (let i = 0; i < n; i++) { 
                 if (procs[i].at <= time && !visited[i]) { 
                     queue.push(i); 
@@ -376,15 +495,14 @@
 
             while (completed < n) {
                 if (queue.length === 0) {
-                    let nextIdx = -1, minAt = Infinity;
+                    let nextAt = Infinity;
                     for (let i = 0; i < n; i++) {
-                        if (procs[i].remBT > 0 && procs[i].at < minAt) { minAt = procs[i].at; nextIdx = i; }
+                        if (procs[i].remBT > 0 && procs[i].at < nextAt) { nextAt = procs[i].at; }
                     }
-                    if (nextIdx !== -1) {
-                        let idleEnd = procs[nextIdx].at;
-                        blocks.push({ id: 'IDLE', start: time, end: idleEnd });
-                        while (time < idleEnd) { 
-                            timeSteps.push({ time: time, running: 'IDLE', queue: [] }); 
+                    if (nextAt !== Infinity) {
+                        blocks.push({ id: 'IDLE', start: time, end: nextAt });
+                        while (time < nextAt) { 
+                            timeSteps.push({ time: time, running: 'IDLE', queue: [], reason: `Time ${time}s：無進程在 Ready Queue 中，CPU 空轉。` }); 
                             time++; 
                             for (let i = 0; i < n; i++) {
                                 if (!visited[i] && procs[i].at <= time) { queue.push(i); visited[i] = true; }
@@ -395,17 +513,18 @@
 
                 if (queue.length > 0) {
                     let idx = queue.shift(), p = procs[idx], exec = Math.min(p.remBT, quantum), st = time;
+                    let reason = `Time ${st}s：Round Robin 輪到隊首進程 <strong>${p.id}</strong> 執行，配給時間片 Quantum=${quantum}s (本次執行 ${exec}s)。`;
+
                     for (let step = 0; step < exec; step++) {
-                        // 精準記錄當下時間點 tick 的狀態
                         timeSteps.push({ 
                             time: time, 
                             running: p.id, 
-                            queue: queue.map(i => `${procs[i].id}(P:${procs[i].priority})`) 
+                            queue: queue.map(i => `${procs[i].id}(P:${procs[i].priority})`),
+                            reason: reason
                         });
                         time++; 
                         p.remBT--;
 
-                        // 即時將此時間點抵達的新進程納入 Ready Queue
                         for (let i = 0; i < n; i++) {
                             if (!visited[i] && procs[i].at <= time) { 
                                 queue.push(i); 
@@ -416,7 +535,7 @@
                     blocks.push({ id: p.id, start: st, end: time, priority: p.priority });
                     
                     if (p.remBT > 0) {
-                        queue.push(idx); // 未完成者放回隊尾（在剛抵達的新進程之後）
+                        queue.push(idx); 
                     } else { 
                         p.completionTime = time; 
                         p.tat = p.completionTime - p.at; 
@@ -431,6 +550,280 @@
         return { procs, timeSteps, blocks, avgWT: totalWT / n, avgTAT: totalTAT / n };
     }
 
+    function checkNewArrivedRR() {
+        let newlyArrived = [];
+        for (let i = 0; i < chalProcs.length; i++) {
+            if (!chalRRVisited[i] && chalProcs[i].at <= chalTime && chalProcs[i].remBT > 0) {
+                newlyArrived.push(i);
+            }
+        }
+        newlyArrived.sort((i1, i2) => {
+            let p1 = chalProcs[i1], p2 = chalProcs[i2];
+            if (p1.at !== p2.at) return p1.at - p2.at;
+            return p1.origIdx - p2.origIdx;
+        });
+        newlyArrived.forEach(i => {
+            chalRRQueue.push(i);
+            chalRRVisited[i] = true;
+        });
+    }
+
+    function startChallengeMode() {
+        const err = validateInputs();
+        if (err) { alert(`⚠️ 輸入格式錯誤：\n${err}`); return; }
+
+        clearAllTimers();
+        const algo = document.getElementById('algo').value;
+        const q = parseInt(document.getElementById('quantum').value) || 2;
+        
+        document.getElementById('output-section').style.display = 'none';
+        document.getElementById('challenge-section').style.display = 'block';
+        document.getElementById('challenge-algo-name').innerText = algo === 'RR' ? `Round Robin (Quantum=${q})` : algo;
+
+        chalTime = 0;
+        chalProcs = JSON.parse(JSON.stringify(processes));
+        chalProcs.forEach((p, i) => { p.origIdx = i; p.remBT = p.bt; });
+        chalGanttBlocks = [];
+        chalRRQueue = [];
+        chalRRVisited = new Array(chalProcs.length).fill(false);
+
+        if (algo === 'RR') {
+            checkNewArrivedRR();
+        }
+
+        renderChallengeStep();
+    }
+
+    function renderChallengeStep() {
+        const algo = document.getElementById('algo').value;
+        document.getElementById('challenge-time-tick').innerText = chalTime;
+
+        const uncompleted = chalProcs.filter(p => p.remBT > 0);
+        if (uncompleted.length === 0) {
+            document.getElementById('challenge-ready-queue').innerHTML = `<span style="color:var(--success); font-weight:bold;">🎉 太棒了！所有進程均已完美完成 CPU 排程挑戰！</span>`;
+            document.getElementById('challenge-prompt-text').innerText = `🎉 挑戰成功！`;
+            document.getElementById('challenge-choices').innerHTML = `<button class="btn btn-success" onclick="startChallengeMode()">🔄 再次挑戰</button>`;
+            document.getElementById('challenge-feedback').innerHTML = ``;
+            renderChallengeGantt();
+            return;
+        }
+
+        const qContainer = document.getElementById('challenge-ready-queue');
+        const choiceBox = document.getElementById('challenge-choices');
+        choiceBox.innerHTML = '';
+        document.getElementById('challenge-feedback').innerHTML = '';
+
+        let readyList = [];
+
+        if (algo === 'RR') {
+            checkNewArrivedRR();
+
+            if (chalRRQueue.length > 0) {
+                qContainer.innerHTML = chalRRQueue.map(idx => {
+                    let p = chalProcs[idx];
+                    return `<div class="queue-badge">${p.id} (剩餘BT:${p.remBT}, Prio:${p.priority})</div>`;
+                }).join('');
+            } else {
+                qContainer.innerHTML = `<span style="color:#94a3b8;">當前 CPU 空轉 (IDLE)，尚無進程到達 Ready Queue</span>`;
+            }
+
+            if (chalRRQueue.length === 0) {
+                let btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = '讓 CPU 空轉 (IDLE)';
+                btn.onclick = () => handleChallengeChoice('IDLE');
+                choiceBox.appendChild(btn);
+            } else {
+                chalRRQueue.forEach(idx => {
+                    let p = chalProcs[idx];
+                    let btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.innerText = `派上 CPU ➔ ${p.id}`;
+                    btn.onclick = () => handleChallengeChoice(p.id);
+                    choiceBox.appendChild(btn);
+                });
+            }
+        } else {
+            readyList = chalProcs.filter(p => p.at <= chalTime && p.remBT > 0);
+            
+            if (algo === 'FCFS') {
+                readyList.sort((a, b) => (a.at !== b.at ? a.at - b.at : a.origIdx - b.origIdx));
+            } else if (algo === 'SJF') {
+                readyList.sort((a, b) => {
+                    if (a.bt !== b.bt) return a.bt - b.bt;
+                    if (a.at !== b.at) return a.at - b.at;
+                    return a.origIdx - b.origIdx;
+                });
+            } else if (algo === 'PRIORITY') {
+                readyList.sort((a, b) => {
+                    if (a.priority !== b.priority) return a.priority - b.priority;
+                    if (a.at !== b.at) return a.at - b.at;
+                    return a.origIdx - b.origIdx;
+                });
+            }
+
+            if (readyList.length > 0) {
+                qContainer.innerHTML = readyList.map(p => `<div class="queue-badge">${p.id} (剩餘BT:${p.remBT}, Prio:${p.priority})</div>`).join('');
+                readyList.forEach(p => {
+                    let btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.innerText = `派上 CPU ➔ ${p.id}`;
+                    btn.onclick = () => handleChallengeChoice(p.id);
+                    choiceBox.appendChild(btn);
+                });
+            } else {
+                qContainer.innerHTML = `<span style="color:#94a3b8;">當前 CPU 空轉 (IDLE)，尚無進程到達 Ready Queue</span>`;
+                let btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = '讓 CPU 空轉 (IDLE)';
+                btn.onclick = () => handleChallengeChoice('IDLE');
+                choiceBox.appendChild(btn);
+            }
+        }
+        renderChallengeGantt();
+    }
+
+    function handleChallengeChoice(chosenId) {
+        const algo = document.getElementById('algo').value;
+        const q = parseInt(document.getElementById('quantum').value) || 2;
+        const feedback = document.getElementById('challenge-feedback');
+
+        let readyList = chalProcs.filter(p => p.at <= chalTime && p.remBT > 0);
+
+        if (chosenId === 'IDLE') {
+            if ((algo === 'RR' && chalRRQueue.length > 0) || (algo !== 'RR' && readyList.length > 0)) {
+                feedback.style.color = 'var(--danger)';
+                feedback.innerHTML = `❌ <strong>選擇錯誤！</strong>當前 Ready Queue 中已經有進程到達，CPU 不能空轉！`;
+                return;
+            }
+            if (chalGanttBlocks.length > 0 && chalGanttBlocks[chalGanttBlocks.length - 1].id === 'IDLE') {
+                chalGanttBlocks[chalGanttBlocks.length - 1].end = chalTime + 1;
+            } else {
+                chalGanttBlocks.push({ id: 'IDLE', start: chalTime, end: chalTime + 1 });
+            }
+            chalTime++;
+
+            if (algo === 'RR') {
+                checkNewArrivedRR();
+            }
+
+            feedback.style.color = 'var(--success)';
+            feedback.innerHTML = `✅ <strong>正確！</strong>時間 Tick ${chalTime-1} ➔ ${chalTime} 無進程到達，CPU 空轉。`;
+            
+            clearAllTimers();
+            chalTimeoutId = setTimeout(() => { renderChallengeStep(); }, 800);
+            return;
+        }
+
+        // 計算正確 PID（正確取得索引 0）
+        let correctId = '';
+        if (algo === 'FCFS') {
+            let sorted = [...readyList].sort((a, b) => (a.at !== b.at ? a.at - b.at : a.origIdx - b.origIdx));
+            correctId = sorted[0].id;
+        } else if (algo === 'SJF') {
+            let sorted = [...readyList].sort((a, b) => {
+                if (a.bt !== b.bt) return a.bt - b.bt;
+                if (a.at !== b.at) return a.at - b.at;
+                return a.origIdx - b.origIdx;
+            });
+            correctId = sorted[0].id;
+        } else if (algo === 'PRIORITY') {
+            let sorted = [...readyList].sort((a, b) => {
+                if (a.priority !== b.priority) return a.priority - b.priority;
+                if (a.at !== b.at) return a.at - b.at;
+                return a.origIdx - b.origIdx;
+            });
+            correctId = sorted[0].id;
+        } else if (algo === 'RR') {
+            if (chalRRQueue.length > 0) {
+                correctId = chalProcs[chalRRQueue[0]].id;
+            }
+        }
+
+        if (chosenId !== correctId) {
+            feedback.style.color = 'var(--danger)';
+            let hint = '', correctProc = chalProcs.find(x => x.id === correctId);
+            if (algo === 'FCFS') hint = `FCFS 要求選擇最早到達 (Arrival Time) 的進程 <strong>${correctId}</strong>。`;
+            else if (algo === 'SJF') hint = `SJF 要求選擇執行時間 (Burst Time) 最短的進程 <strong>${correctId}</strong> (BT=${correctProc.bt})。`;
+            else if (algo === 'PRIORITY') hint = `Priority 要求選擇優先權數字最小 (最優先) 的進程 <strong>${correctId}</strong> (Priority=${correctProc.priority})。`;
+            else if (algo === 'RR') hint = `Round Robin 要求依照 Ready Queue 隊首順序輪轉 <strong>${correctId}</strong>。`;
+
+            feedback.innerHTML = `❌ <strong>答錯囉！</strong>根據 ${algo} 規則，此時應該選擇 <strong>${correctId}</strong>。<br>💡 OS 排程觀念診斷：${hint}`;
+            return;
+        }
+
+        // 🌟 核心修正：正確的 Round Robin 3 步驟佇列管理
+        let p = chalProcs.find(x => x.id === chosenId);
+        let execTime = (algo === 'RR') ? Math.min(p.remBT, q) : p.remBT;
+        let st = chalTime;
+
+        if (algo === 'RR') {
+            // 1. 執行前先將目前進程從 Ready Queue 移除
+            let pIdx = chalProcs.findIndex(x => x.id === chosenId);
+            let qPos = chalRRQueue.indexOf(pIdx);
+
+            if (qPos !== -1) {
+                chalRRQueue.splice(qPos, 1);
+            }
+
+            // 2. 執行時間片，逐 Tick 檢查新抵達進程
+            for (let t = 0; t < execTime; t++) {
+                chalTime++;
+                p.remBT--;
+
+                // 新抵達進程依 Arrival Time 加入 Ready Queue 尾端
+                checkNewArrivedRR();
+            }
+
+            // 3. 時間片結束後，尚未完成才放回隊尾
+            if (p.remBT > 0) {
+                chalRRQueue.push(pIdx);
+            }
+
+        } else {
+            // FCFS、SJF、Priority 維持原本非搶先執行方式
+            for (let t = 0; t < execTime; t++) {
+                chalTime++;
+                p.remBT--;
+            }
+        }
+
+        chalGanttBlocks.push({
+            id: p.id,
+            start: st,
+            end: chalTime,
+            priority: p.priority
+        });
+
+        feedback.style.color = 'var(--success)';
+        feedback.innerHTML = `🎉 <strong>完全答對！</strong> 成功派上 <strong>${p.id}</strong> 執行了 ${execTime}s！`;
+
+        clearAllTimers();
+        chalTimeoutId = setTimeout(() => { renderChallengeStep(); }, 850);
+    }
+
+    function renderChallengeGantt() {
+        const chart = document.getElementById('challenge-gantt-chart'), timeline = document.getElementById('challenge-gantt-timeline');
+        chart.innerHTML = ''; timeline.innerHTML = '';
+        chalGanttBlocks.forEach((block, i) => {
+            let duration = block.end - block.start;
+            let div = document.createElement('div');
+            div.className = 'gantt-block'; div.style.flex = duration;
+            if (block.id === 'IDLE') div.style.background = '#94a3b8';
+            else {
+                let pNum = parseInt(String(block.id).replace(/\D/g,'')) || (i + 1);
+                div.style.background = colors[(pNum - 1) % colors.length];
+            }
+            div.innerHTML = `<div class="block-title">${block.id}</div><div class="block-info">${duration}s</div>`;
+            chart.appendChild(div);
+
+            let tDiv = document.createElement('div');
+            tDiv.className = 'timeline-segment'; tDiv.style.flex = duration;
+            tDiv.innerHTML = `${i === 0 ? `<span class="tick-num tick-start">${block.start}</span>` : ''}<span class="tick-num tick-end">${block.end}</span>`;
+            timeline.appendChild(tDiv);
+        });
+    }
+
     function renderStep() {
         if (fullTimeSteps.length === 0) return;
         let stepData = currentStep < fullTimeSteps.length ? fullTimeSteps[currentStep] : fullTimeSteps[fullTimeSteps.length - 1];
@@ -442,6 +835,8 @@
         } else {
             qContainer.innerHTML = `<span style="color:#94a3b8;">${stepData.running === 'IDLE' ? 'CPU 空轉中' : 'Queue 為空 (無其他進程等待)'}</span>`;
         }
+
+        document.getElementById('step-reason-box').innerHTML = stepData.reason || '-';
 
         const chart = document.getElementById('gantt-chart'), timeline = document.getElementById('gantt-timeline');
         chart.innerHTML = ''; timeline.innerHTML = '';
@@ -479,26 +874,59 @@
             }, 800);
         }
     }
-    function stepNext() { if (currentStep < fullTimeSteps.length - 1) { currentStep++; renderStep(); } }
-    function stepPrev() { if (currentStep > 0) { currentStep--; renderStep(); } }
-    function resetPlay() { if (timer) clearInterval(timer); timer = null; currentStep = 0; document.getElementById('btn-play').innerText = '▶️ 自動播放'; renderStep(); }
+
+    function stepNext() { 
+        clearAllTimers();
+        if (currentStep < fullTimeSteps.length - 1) { currentStep++; renderStep(); } 
+    }
+    function stepPrev() { 
+        clearAllTimers();
+        if (currentStep > 0) { currentStep--; renderStep(); } 
+    }
+    function resetPlay() { clearAllTimers(); currentStep = 0; renderStep(); }
 
     function compareAllAlgorithms() {
+        const err = validateInputs();
+        if (err) { alert(`⚠️ 輸入格式錯誤：\n${err}`); return; }
+
+        initSimulation();
+
         const q = parseInt(document.getElementById('quantum').value) || 2;
         let rFCFS = runAlgorithm('FCFS', processes, q), rSJF = runAlgorithm('SJF', processes, q);
         let rPRIO = runAlgorithm('PRIORITY', processes, q), rRR = runAlgorithm('RR', processes, q);
 
-        document.getElementById('comp-tbody').innerHTML = `
-            <tr><td><strong>FCFS</strong></td><td>${rFCFS.avgWT.toFixed(2)}</td><td>${rFCFS.avgTAT.toFixed(2)}</td></tr>
-            <tr><td><strong>SJF (非搶先)</strong></td><td>${rSJF.avgWT.toFixed(2)}</td><td>${rSJF.avgTAT.toFixed(2)}</td></tr>
-            <tr><td><strong>Priority (非搶先)</strong></td><td>${rPRIO.avgWT.toFixed(2)}</td><td>${rPRIO.avgTAT.toFixed(2)}</td></tr>
-            <tr><td><strong>Round Robin (Q=${q})</strong></td><td>${rRR.avgWT.toFixed(2)}</td><td>${rRR.avgTAT.toFixed(2)}</td></tr>
-        `;
+        let list = [
+            { name: 'FCFS (先到先服務)', data: rFCFS, comment: '易受 Convoy Effect 影響，極度依賴到達順序。' },
+            { name: 'SJF (短工作優先)', data: rSJF, comment: '在非搶先式、已知工作執行時間且所有工作可供選擇的條件下，SJF 可最小化平均等待時間。' },
+            { name: 'Priority (優先權排程)', data: rPRIO, comment: '依優先權調度，低優先權者有 Starvation 風險。' },
+            { name: `Round Robin (Quantum=${q})`, data: rRR, comment: '公平輪轉，能提供良好的響應時間，適合互動式系統。' }
+        ];
+
+        list.sort((a, b) => a.data.avgWT - b.data.avgWT);
+
+        let tbodyHtml = '';
+        list.forEach((item, idx) => {
+            let rankBadge = idx === 0 ? '最佳表現 (Lowest WT)' : `表現第 ${idx + 1}`;
+            let rowClass = idx === 0 ? 'winner-row' : '';
+            tbodyHtml += `<tr class="${rowClass}">
+                <td>${rankBadge}</td>
+                <td><strong>${item.name}</strong></td>
+                <td>${item.data.avgWT.toFixed(2)}</td>
+                <td>${item.data.avgTAT.toFixed(2)}</td>
+                <td>${item.comment}</td>
+            </tr>`;
+        });
+
+        document.getElementById('challenge-section').style.display = 'none';
+        document.getElementById('comp-tbody').innerHTML = tbodyHtml;
         document.getElementById('output-section').style.display = 'block';
         document.getElementById('comparison-box').style.display = 'block';
     }
 
     function evaluateUserAnswer() {
+        const err = validateInputs();
+        if (err) { alert(`⚠️ 輸入格式錯誤：\n${err}`); return; }
+
         const userVal = parseFloat(document.getElementById('quiz-user-input').value);
         const feedback = document.getElementById('quiz-feedback-box');
         feedback.style.display = 'block';
@@ -524,24 +952,23 @@
                 `</div>`;
         } else {
             feedback.className = 'quiz-feedback quiz-wrong';
-            
-            let stepInputsHtml = correctResult.procs.map(p => 
+            let stepInputsHtml = correctResult.procs.map((p, idx) => 
                 `<span style="margin-right:15px; display:inline-block; margin-top:5px;">` +
                 `<strong>${p.id} 的等待時間：</strong> ` +
-                `<input type="number" id="diag-wt-${p.id}" style="width:60px; padding:4px; text-align:center;">` +
+                `<input type="number" id="diag-wt-${idx}" style="width:60px; padding:4px; text-align:center;">` +
                 `</span>`
             ).join('');
 
             feedback.innerHTML = 
                 `❌ <strong>計算答案不正確！</strong>（系統暫不透露正解數字）<br>` +
-                `為了幫你找出是卡在哪一個進程算錯，請在下方輸入你算出的各進程【等待時間 Waiting Time】：<br>` +
+                `為了幫你找出卡在哪一個進程算錯，請在下方輸入你算出的各進程【等待時間 Waiting Time】：<br>` +
                 `<div class="step-diag-box">${stepInputsHtml}<br><button class="btn btn-secondary" style="margin-top:10px; padding:5px 12px; font-size:13px;" onclick="checkStepDiagnosis()">🔍 驗證分步診斷</button></div>` +
                 `<div id="step-diag-result" style="margin-top:8px; font-weight:bold;"></div>` +
                 `<button class="btn btn-primary" style="margin-top:10px;" onclick="toggleSolutionDisplay()">💡 直接觀看解題思路與推導過程</button>` +
                 `<div id="solution-box" class="solution-box">` +
                 `<strong>完整解題思路：</strong><br>` +
-                `1. 公式：<code>等待時間 (WT) = 開始執行時間 - 到達時間 (Arrival Time)</code>。<br>` +
-                correctResult.procs.map(p => `• <strong>${p.id}</strong>: 開始時間=${p.completionTime-p.bt}, 到達時間=${p.at} ➔ WT = ${p.wt}`).join('<br>') +
+                `1. 公式：<code>等待時間 (WT) = 完成時間 - 到達時間 - 執行時間</code>。<br>` +
+                correctResult.procs.map(p => `• <strong>${p.id}</strong>: WT = ${p.wt}`).join('<br>') +
                 `<br>👉 正確平均 Waiting Time = <strong>${correctWT}</strong>` +
                 `</div>`;
         }
@@ -551,30 +978,22 @@
         const algo = document.getElementById('algo').value, q = parseInt(document.getElementById('quantum').value) || 2;
         let correctResult = runAlgorithm(algo, processes, q);
         let diagResultDiv = document.getElementById('step-diag-result');
-        
         let msgs = [];
-        correctResult.procs.forEach(p => {
-            let inputEl = document.getElementById(`diag-wt-${p.id}`);
+        correctResult.procs.forEach((p, idx) => {
+            let inputEl = document.getElementById(`diag-wt-${idx}`);
             if (inputEl) {
                 let userPWT = parseFloat(inputEl.value);
-                if (isNaN(userPWT)) {
-                    msgs.push(`⚪ ${p.id}: 未填寫`);
-                } else if (Math.abs(userPWT - p.wt) < 0.05) {
-                    msgs.push(`✅ ${p.id}: 答對了！(WT=${p.wt})`);
-                } else {
-                    msgs.push(`❌ ${p.id}: 算錯囉 (提示: 注意 Arrival Time 是否有減掉)`);
-                }
+                if (isNaN(userPWT)) { msgs.push(`⚪ ${p.id}: 未填寫`); }
+                else if (Math.abs(userPWT - p.wt) < 0.05) { msgs.push(`✅ ${p.id}: 答對了！(WT=${p.wt})`); }
+                else { msgs.push(`❌ ${p.id}: 算錯囉 (提示: 注意 Arrival Time 是否有減掉)`); }
             }
         });
-
         diagResultDiv.innerHTML = msgs.join('<br>');
     }
 
     function toggleSolutionDisplay() {
         const box = document.getElementById('solution-box');
-        if (box) {
-            box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
-        }
+        if (box) box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
     }
 </script>
 </body>
