@@ -35,15 +35,21 @@
         
         .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
         
-        /* 視覺化元件 */
-        .gantt-chart { display: flex; min-height: 65px; border: 2px solid var(--border); border-radius: 8px; overflow-x: auto; background: #ffffff; margin-top: 15px; }
-        .gantt-block { display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-weight: bold; position: relative; transition: all 0.3s; min-width: 45px; }
-        .gantt-time { position: absolute; bottom: -25px; right: -8px; color: #64748b; font-size: 12px; font-weight: normal; }
+        /* 視覺化甘特圖與時間刻度軸 */
+        .gantt-chart { display: flex; min-height: 70px; border: 2px solid var(--border); border-radius: 8px; overflow-x: auto; background: #ffffff; margin-top: 15px; }
+        .gantt-block { display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-weight: bold; position: relative; transition: all 0.3s; min-width: 50px; padding: 4px 0; }
+        .block-title { font-size: 15px; font-weight: bold; }
+        .block-duration { font-size: 11px; opacity: 0.95; margin-top: 2px; font-weight: normal; background: rgba(0,0,0,0.18); padding: 2px 6px; border-radius: 10px; }
+
+        /* 底部的數字刻度列 */
+        .gantt-timeline { display: flex; min-height: 30px; margin-top: 6px; position: relative; width: 100%; }
+        .timeline-segment { position: relative; border-top: 2px solid #cbd5e1; height: 20px; }
+        .tick-num { position: absolute; top: 4px; font-size: 12px; font-weight: bold; color: #475569; }
+        .tick-start { left: 0; transform: translateX(-50%); }
+        .tick-end { right: 0; transform: translateX(50%); }
 
         .ready-queue-box { display: flex; align-items: center; gap: 10px; background: #fff; padding: 12px; border-radius: 8px; border: 1px dashed var(--primary); margin-top: 15px; min-height: 40px; }
-        .queue-badge { background: #3b82f6; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; animation: popIn 0.3s ease; }
-
-        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .queue-badge { background: #3b82f6; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
 
         /* 比較表格 */
         table.comp-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: center; }
@@ -104,7 +110,7 @@
             <span style="margin-left: 15px;"><strong>當前時間 (Time Tick)：</strong> <strong id="current-step-time" style="color:var(--primary); font-size:1.2rem;">0</strong></span>
         </div>
 
-        <!-- Ready Queue 創意動畫展現區 -->
+        <!-- Ready Queue 動畫展現區 -->
         <div>
             <strong>🌀 即時 Ready Queue (排隊等待中的進程)：</strong>
             <div id="ready-queue" class="ready-queue-box">
@@ -112,11 +118,13 @@
             </div>
         </div>
 
-        <h4 style="margin-top:20px; margin-bottom:5px;">📊 Gantt Chart (甘特圖)：</h4>
+        <h4 style="margin-top:20px; margin-bottom:5px;">📊 Gantt Chart (甘特圖與時間軸)：</h4>
+        <!-- 甘特圖主體 -->
         <div id="gantt-chart" class="gantt-chart"></div>
-        <div style="height: 30px;"></div>
+        <!-- 下方時間數字刻度軸 -->
+        <div id="gantt-timeline" class="gantt-timeline"></div>
 
-        <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+        <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-top:20px;">
             <h4>目前演算法統計：</h4>
             <p>平均等待時間 (Average Waiting Time)：<strong id="avg-wt" style="color:var(--primary); font-size:1.3rem;">0</strong></p>
             <p>平均周轉時間 (Average Turnaround Time)：<strong id="avg-tat" style="color:var(--success); font-size:1.1rem;">0</strong></p>
@@ -154,7 +162,6 @@
 </div>
 
 <script>
-    // 預設進程數據
     let processes = [
         { id: 'P1', at: 0, bt: 5 },
         { id: 'P2', at: 1, bt: 3 },
@@ -162,13 +169,12 @@
     ];
     const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
 
-    let fullTimeSteps = []; // 儲存每 1 秒刻度的狀態 [{time, runningP, readyQueue: []}]
-    let fullGanttBlocks = []; // 甘特圖塊
-    let calculatedProcs = []; // 計算後的進程結果
+    let fullTimeSteps = [];
+    let fullGanttBlocks = [];
+    let calculatedProcs = [];
     let currentStep = 0;
     let timer = null;
 
-    // 頁面初始化
     window.onload = function() {
         renderProcessInputs();
         updateQuizPrompt();
@@ -223,7 +229,6 @@
         document.getElementById('quiz-feedback-box').style.display = 'none';
     }
 
-    // 更新連動測驗題目內文
     function updateQuizPrompt() {
         const algo = document.getElementById('algo').value;
         const qVal = document.getElementById('quantum').value;
@@ -237,7 +242,6 @@
             `若採用 <strong>${algoName}</strong> 演算法，請問 <strong>平均等待時間 (Average Waiting Time)</strong> 為多少？`;
     }
 
-    // 初始化模擬與步驟計算
     function initSimulation() {
         const algo = document.getElementById('algo').value;
         const q = parseInt(document.getElementById('quantum').value) || 2;
@@ -247,7 +251,6 @@
         fullGanttBlocks = result.blocks;
         calculatedProcs = result.procs;
 
-        // 更新顯示
         document.getElementById('avg-wt').innerText = result.avgWT.toFixed(2);
         document.getElementById('avg-tat').innerText = result.avgTAT.toFixed(2);
         document.getElementById('output-section').style.display = 'block';
@@ -256,12 +259,10 @@
         resetPlay();
     }
 
-    // 核心演算法邏輯
     function runAlgorithm(algo, procList, quantum) {
         let procs = JSON.parse(JSON.stringify(procList));
         let timeSteps = [];
         let blocks = [];
-        let currentTime = 0;
         let completed = 0;
         let n = procs.length;
 
@@ -335,8 +336,6 @@
 
             if (n > 0) { queue.push(0); visited[0] = true; }
 
-            let currentBlock = null;
-
             while (completed < n) {
                 if (queue.length === 0) {
                     let nextIdx = -1, minAt = Infinity;
@@ -367,7 +366,6 @@
                     time++;
                     p.remBT--;
 
-                    // 檢查新到達的 Process
                     for (let i = 0; i < n; i++) {
                         if (!visited[i] && procs[i].at <= time) {
                             queue.push(i); visited[i] = true;
@@ -400,14 +398,14 @@
         };
     }
 
-    // 渲染時間步進畫面 (Ready Queue 與 甘特圖)
+    // 渲染甘特圖與底部時間刻度數字
     function renderStep() {
         if (fullTimeSteps.length === 0) return;
 
         let stepData = currentStep < fullTimeSteps.length ? fullTimeSteps[currentStep] : fullTimeSteps[fullTimeSteps.length - 1];
         document.getElementById('current-step-time').innerText = stepData.time;
 
-        // 渲染 Ready Queue
+        // 1. Ready Queue
         const qContainer = document.getElementById('ready-queue');
         if (stepData.queue && stepData.queue.length > 0) {
             qContainer.innerHTML = stepData.queue.map(name => `<div class="queue-badge">${name}</div>`).join('');
@@ -415,17 +413,23 @@
             qContainer.innerHTML = `<span style="color:#94a3b8;">${stepData.running === 'IDLE' ? 'CPU 空轉中' : 'Queue 為空 (無其他進程等待)'}</span>`;
         }
 
-        // 渲染甘特圖（截至當前時間）
+        // 2. 甘特圖區塊與底部數字刻度
         const chart = document.getElementById('gantt-chart');
+        const timeline = document.getElementById('gantt-timeline');
         chart.innerHTML = '';
-        
+        timeline.innerHTML = '';
+
         let currentTimeLimit = stepData.time + 1;
+
         fullGanttBlocks.forEach((block, i) => {
             if (block.start < currentTimeLimit) {
+                let renderEnd = Math.min(block.end, currentTimeLimit);
+                let duration = renderEnd - block.start;
+
+                // 甘特圖視覺塊
                 let div = document.createElement('div');
                 div.className = 'gantt-block';
-                let renderEnd = Math.min(block.end, currentTimeLimit);
-                div.style.flex = (renderEnd - block.start);
+                div.style.flex = duration;
 
                 if (block.id === 'IDLE') {
                     div.style.background = '#94a3b8';
@@ -434,20 +438,27 @@
                     div.style.background = colors[(pNum - 1) % colors.length];
                 }
 
-                div.innerHTML = `${block.id}<span class="gantt-time">${renderEnd}</span>`;
-                if (i === 0) {
-                    let startSpan = document.createElement('span');
-                    startSpan.className = 'gantt-time';
-                    startSpan.style.left = '0px'; startSpan.style.right = 'auto';
-                    startSpan.innerText = block.start;
-                    div.appendChild(startSpan);
-                }
+                // 內部顯示 Process 名稱與占用時間 (占用 Xs)
+                div.innerHTML = `
+                    <div class="block-title">${block.id}</div>
+                    <div class="block-duration">占用 ${duration}s</div>
+                `;
                 chart.appendChild(div);
+
+                // 底部對齊時間刻度數字
+                let tDiv = document.createElement('div');
+                tDiv.className = 'timeline-segment';
+                tDiv.style.flex = duration;
+                
+                let startNumHtml = (i === 0) ? `<span class="tick-num tick-start">${block.start}</span>` : '';
+                let endNumHtml = `<span class="tick-num tick-end">${renderEnd}</span>`;
+
+                tDiv.innerHTML = `${startNumHtml}${endNumHtml}`;
+                timeline.appendChild(tDiv);
             }
         });
     }
 
-    // 動畫播放控制
     function togglePlay() {
         if (timer) {
             clearInterval(timer); timer = null;
@@ -464,7 +475,6 @@
     function stepPrev() { if (currentStep > 0) { currentStep--; renderStep(); } }
     function resetPlay() { if (timer) clearInterval(timer); timer = null; currentStep = 0; document.getElementById('btn-play').innerText = '▶️ 自動播放'; renderStep(); }
 
-    // 一鍵全演算法比較
     function compareAllAlgorithms() {
         const q = parseInt(document.getElementById('quantum').value) || 2;
         let rFCFS = runAlgorithm('FCFS', processes, q);
@@ -482,7 +492,6 @@
         document.getElementById('comparison-box').style.display = 'block';
     }
 
-    // 智能測驗評分與思路診斷
     function evaluateUserAnswer() {
         const userVal = parseFloat(document.getElementById('quiz-user-input').value);
         const feedback = document.getElementById('quiz-feedback-box');
@@ -509,7 +518,6 @@
         } else {
             feedback.className = 'quiz-feedback quiz-wrong';
             
-            // 常見思路錯誤診斷邏輯
             let diagnosticMsg = '';
             if (Math.abs(userVal - correctTAT) < 0.05) {
                 diagnosticMsg = `💡 <strong>思路診斷：</strong> 你算出的數字 (${userVal}) 正好是<strong>【平均周轉時間 (Turnaround Time)】</strong>！<br>` +
