@@ -32,6 +32,8 @@
         .btn-success { background: var(--success); color: white; }
         .btn-danger { background: var(--danger); color: white; }
         .btn-secondary { background: #64748b; color: white; }
+        .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-preset:hover { background: #cbd5e1; }
         
         .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
         
@@ -91,6 +93,13 @@
 
         <div id="process-list"></div>
         
+        <!-- 快速測試案例按鈕 -->
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:15px; margin-bottom:15px;">
+            <span style="font-size:0.85rem; color:#64748b;"><strong>⚡ 快速載入測試案例：</strong></span>
+            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：SJF 顯著優化案例 (P1:8, P2:4, P3:2)</button>
+            <button class="btn btn-preset" onclick="loadPreset(2)">案例 2：RR 時間中斷與多進程交錯案例 (P1~P4)</button>
+        </div>
+
         <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
             <button class="btn btn-secondary" onclick="addProcess()">＋ 新增進程 (Process)</button>
             <button class="btn btn-primary" onclick="initSimulation()">🚀 開始模擬與動畫</button>
@@ -179,6 +188,25 @@
         renderProcessInputs();
         updateQuizPrompt();
     };
+
+    function loadPreset(type) {
+        if (type === 1) {
+            processes = [
+                { id: 'P1', at: 0, bt: 8 },
+                { id: 'P2', at: 1, bt: 4 },
+                { id: 'P3', at: 2, bt: 2 }
+            ];
+        } else if (type === 2) {
+            processes = [
+                { id: 'P1', at: 0, bt: 5 },
+                { id: 'P2', at: 1, bt: 3 },
+                { id: 'P3', at: 2, bt: 8 },
+                { id: 'P4', at: 3, bt: 2 }
+            ];
+        }
+        renderProcessInputs();
+        onDataChange();
+    }
 
     function renderProcessInputs() {
         const container = document.getElementById('process-list');
@@ -326,15 +354,15 @@
             let queue = [];
             let visited = new Array(n).fill(false);
 
-            if (n > 0 && procs[0].at > 0) {
-                blocks.push({ id: 'IDLE', start: 0, end: procs[0].at });
-                while (time < procs[0].at) {
+            if (n > 0 && procs.at > 0) {
+                blocks.push({ id: 'IDLE', start: 0, end: procs.at });
+                while (time < procs.at) {
                     timeSteps.push({ time: time, running: 'IDLE', queue: [] });
                     time++;
                 }
             }
 
-            if (n > 0) { queue.push(0); visited[0] = true; }
+            if (n > 0) { queue.push(0); visited = true; }
 
             while (completed < n) {
                 if (queue.length === 0) {
@@ -398,14 +426,12 @@
         };
     }
 
-    // 渲染甘特圖與底部時間刻度數字
     function renderStep() {
         if (fullTimeSteps.length === 0) return;
 
         let stepData = currentStep < fullTimeSteps.length ? fullTimeSteps[currentStep] : fullTimeSteps[fullTimeSteps.length - 1];
         document.getElementById('current-step-time').innerText = stepData.time;
 
-        // 1. Ready Queue
         const qContainer = document.getElementById('ready-queue');
         if (stepData.queue && stepData.queue.length > 0) {
             qContainer.innerHTML = stepData.queue.map(name => `<div class="queue-badge">${name}</div>`).join('');
@@ -413,7 +439,6 @@
             qContainer.innerHTML = `<span style="color:#94a3b8;">${stepData.running === 'IDLE' ? 'CPU 空轉中' : 'Queue 為空 (無其他進程等待)'}</span>`;
         }
 
-        // 2. 甘特圖區塊與底部數字刻度
         const chart = document.getElementById('gantt-chart');
         const timeline = document.getElementById('gantt-timeline');
         chart.innerHTML = '';
@@ -426,7 +451,6 @@
                 let renderEnd = Math.min(block.end, currentTimeLimit);
                 let duration = renderEnd - block.start;
 
-                // 甘特圖視覺塊
                 let div = document.createElement('div');
                 div.className = 'gantt-block';
                 div.style.flex = duration;
@@ -438,14 +462,12 @@
                     div.style.background = colors[(pNum - 1) % colors.length];
                 }
 
-                // 內部顯示 Process 名稱與占用時間 (占用 Xs)
                 div.innerHTML = `
                     <div class="block-title">${block.id}</div>
                     <div class="block-duration">占用 ${duration}s</div>
                 `;
                 chart.appendChild(div);
 
-                // 底部對齊時間刻度數字
                 let tDiv = document.createElement('div');
                 tDiv.className = 'timeline-segment';
                 tDiv.style.flex = duration;
