@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task 3 - 頁面置換創意模擬器與動態教學</title>
+    <title>Task 3 - 頁面置換演算法與記憶體管理模擬器</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -21,156 +21,115 @@
         .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; }
         .btn-back { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; transition: 0.2s; }
         .btn-back:hover { background: var(--primary); color: white; }
-        
         .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
+        
         .btn { padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-success { background: var(--success); color: white; }
         .btn-danger { background: var(--danger); color: white; }
         .btn-secondary { background: #64748b; color: white; }
-        .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; }
+        .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
         .btn-preset:hover { background: #cbd5e1; }
+        
+        .os-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-bottom: 15px; }
+        .badge-warning { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .badge-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
 
         .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
         
-        /* 頁面置換動態展示表格與卡片 */
-        .table-responsive { overflow-x: auto; margin-top: 15px; background: white; border-radius: 8px; border: 1px solid var(--border); }
-        table.page-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 0.95rem; }
-        table.page-table th, table.page-table td { border: 1px solid var(--border); padding: 10px; min-width: 48px; }
-        table.page-table th { background: #f1f5f9; }
-        
-        .badge-hit { background: #dcfce7; color: #15803d; font-weight: bold; padding: 4px 8px; border-radius: 4px; }
-        .badge-fault { background: #fee2e2; color: #b91c1c; font-weight: bold; padding: 4px 8px; border-radius: 4px; }
-        .cell-victim { background: #fef08a; font-weight: bold; color: #854d0e; animation: pulse 1s infinite; }
+        /* 頁面置換矩陣表格 */
+        .page-table-wrapper { overflow-x: auto; margin-top: 15px; }
+        table.page-table { border-collapse: collapse; width: 100%; min-width: 600px; text-align: center; background: white; }
+        table.page-table th, table.page-table td { border: 1px solid var(--border); padding: 8px; font-weight: bold; }
+        table.page-table th { background: #e2e8f0; }
+        .hit-cell { background: #dcfce7; color: #15803d; }
+        .fault-cell { background: #fee2e2; color: #b91c1c; }
 
-        /* 置換原因提示框 */
-        .reason-box { background: #fffbebfb; border: 1px solid #fde68a; padding: 15px; border-radius: 8px; margin-top: 15px; font-weight: 500; color: #92400e; }
-
-        /* 統計結果面板 */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px; }
-        .stat-card { background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
-        .stat-val { font-size: 1.8rem; font-weight: bold; margin-top: 5px; }
-
-        /* 互動測驗診斷區 */
         .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-top: 30px; }
         .quiz-feedback { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; line-height: 1.6; }
         .quiz-correct { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
         .quiz-wrong { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .solution-box { margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #94a3b8; display: none; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="header">
-        <h2> Task 3: 頁面置換創意模擬與動態教學</h2>
+        <h2> Task 3: 頁面置換演算法與記憶體管理模擬器</h2>
         <a href="../index.html" class="btn-back">← 返回首頁</a>
     </div>
 
-    <!-- 1. 參數輸入與演算法設定區 -->
+    <!-- 1. 設定區域 -->
     <div class="section-card">
-        <h3>1. 設定頁面存取序列與 Frame 數量</h3>
-        
+        <h3>1. 設定頁面置換演算法與記憶體框</h3>
         <div style="display: flex; gap: 20px; margin-bottom: 15px; align-items: center; flex-wrap: wrap;">
             <div>
                 <label><strong>置換演算法：</strong></label>
-                <select id="algo" onchange="onDataChange()" style="padding: 8px; border-radius:6px; font-size:14px;">
+                <select id="algo" onchange="onConfigChange()" style="padding: 8px; border-radius:6px; font-size:14px;">
                     <option value="FIFO">FIFO (先進先出)</option>
                     <option value="LRU">LRU (最近最少使用)</option>
+                    <option value="OPT">OPT (最佳置換 - 理論極限)</option>
                 </select>
             </div>
             <div>
-                <label><strong>Memory Frame 數量：</strong></label>
-                <input type="number" id="frames" value="3" min="1" max="7" oninput="onDataChange()" style="width:65px; padding:7px;">
+                <label><strong>頁面框數量 (Page Frames)：</strong></label>
+                <input type="number" id="frame-count" value="3" min="1" max="6" oninput="onConfigChange()" style="width:65px; padding:7px;">
+            </div>
+            <div style="flex-grow: 1;">
+                <label><strong>頁面參考序列 (Reference String)：</strong></label>
+                <input type="text" id="ref-string" value="1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5" oninput="onConfigChange()" style="width:100%; max-width:320px; padding:7px;">
             </div>
         </div>
-
-        <div style="margin-bottom: 15px;">
-            <label><strong>Reference String (頁面存取序列，請用逗號隔開)：</strong></label>
-            <input type="text" id="ref-str" value="7, 0, 1, 2, 0, 3, 0, 4, 2, 3" oninput="onDataChange()" style="width:100%; padding:9px; border:1px solid var(--border); border-radius:6px; box-sizing:border-box; font-size:14px; margin-top:5px;">
-        </div>
-
-        <!-- 預設測試案例選擇 -->
+        
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:15px;">
-            <span style="font-size:0.85rem; color:#64748b;"><strong>⚡ 快速載入測試案例：</strong></span>
-            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：經典範例 (7,0,1,2...)</button>
-            <button class="btn btn-preset" onclick="loadPreset(2)">案例 2：FIFO 與 LRU 結果不同案例</button>
+            <span style="font-size:0.85rem; color:#64748b;"><strong>⚡ 快速載入 OS 情境案例：</strong></span>
+            <button class="btn btn-preset" onclick="loadPreset(1)">案例 1：Belady 異常經典案例 (FIFO under Frame 3 vs 4)</button>
+            <button class="btn btn-preset" onclick="loadPreset(2)">案例 2：LRU vs FIFO 效能對比案例</button>
         </div>
 
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <button class="btn btn-primary" onclick="initSimulation()">🚀 開始模擬與動畫</button>
-            <button class="btn btn-success" onclick="compareAllAlgorithms()">📊 比較 FIFO vs LRU 差異</button>
         </div>
     </div>
 
-    <!-- 2. 動態步驟展示與置換原因提示區 -->
+    <!-- 2. 展示區 -->
     <div class="section-card" id="output-section" style="display: none;">
-        <h3>2. 動態 Frame 狀態與置換分析</h3>
+        <h3>2. 頁面框架狀態矩陣與 Page Fault / Hit 統計</h3>
         
+        <div id="os-scenario-badge"></div>
+
         <div class="controls-bar">
             <button class="btn btn-secondary" onclick="stepPrev()">⏮️ 上一步</button>
             <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">▶️ 自動播放</button>
             <button class="btn btn-secondary" onclick="stepNext()">⏭️ 下一步</button>
             <button class="btn btn-danger" onclick="resetPlay()">🔄 重置</button>
-            <span style="margin-left: 15px;"><strong>當前存取步驟 (Step)：</strong> <strong id="current-step-text" style="color:var(--primary); font-size:1.2rem;">0 / 0</strong></span>
+            <span style="margin-left: 15px;"><strong>當前步數：</strong> <strong id="current-step-text" style="color:var(--primary);">0</strong></span>
         </div>
 
-        <!-- 置換原因動態提示框 (Reason Hint) -->
-        <div id="reason-box" class="reason-box">
-            💡 點擊播放或下一步，觀察記憶體頁框 (Frame) 的即時變化與淘汰邏輯。
+        <!-- 統計數據卡片 -->
+        <div style="display: flex; gap: 20px; justify-content: space-around; background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+            <div><strong>Page Fault (缺頁次數)：</strong> <strong id="fault-count" style="color:var(--danger); font-size:1.5rem;">0</strong></div>
+            <div><strong>Page Hit (命中次數)：</strong> <strong id="hit-count" style="color:var(--success); font-size:1.5rem;">0</strong></div>
+            <div><strong>缺頁率 (Fault Rate)：</strong> <strong id="fault-rate" style="color:var(--primary); font-size:1.5rem;">0%</strong></div>
         </div>
 
-        <!-- 動態 Frame 表格 -->
-        <div class="table-responsive">
-            <table class="page-table" id="result-table"></table>
-        </div>
-
-        <!-- 即時統計 Dashboard -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div style="color:#64748b; font-size:0.85rem;">總存取次數 (Access)</div>
-                <div id="stat-total" class="stat-val">0</div>
-            </div>
-            <div class="stat-card" style="border-top: 3px solid var(--danger);">
-                <div style="color:#64748b; font-size:0.85rem;">Page Faults (缺失次數)</div>
-                <div id="stat-faults" class="stat-val" style="color:var(--danger);">0</div>
-            </div>
-            <div class="stat-card" style="border-top: 3px solid var(--success);">
-                <div style="color:#64748b; font-size:0.85rem;">Page Hits (命中次數)</div>
-                <div id="stat-hits" class="stat-val" style="color:var(--success);">0</div>
-            </div>
-            <div class="stat-card">
-                <div style="color:#64748b; font-size:0.85rem;">Page Fault Rate (缺失率)</div>
-                <div id="stat-rate" class="stat-val" style="color:var(--primary);">0%</div>
-            </div>
-        </div>
-
-        <!-- 綜合比較對照表 -->
-        <div id="comparison-box" style="display: none; margin-top: 25px; background:white; padding:15px; border-radius:8px; border:1px solid var(--border);">
-            <h4>📈 FIFO vs LRU 演算法對照比較表：</h4>
-            <table class="page-table">
-                <thead>
-                    <tr>
-                        <th>演算法</th>
-                        <th>Page Faults (缺失)</th>
-                        <th>Page Hits (命中)</th>
-                        <th>缺失率 (Fault Rate)</th>
-                    </tr>
-                </thead>
-                <tbody id="comp-tbody"></tbody>
-            </table>
+        <!-- 頁面表格 -->
+        <div class="page-table-wrapper">
+            <table class="page-table" id="page-matrix-table"></table>
         </div>
     </div>
 
-    <!-- 3. 連動數據的智能測驗診斷區 -->
+    <!-- 3. 連動測驗 -->
     <div class="quiz-card">
-        <h3>💡 數據連動測驗與思路診斷</h3>
-        <p id="quiz-question-text" style="font-size:1.05rem;">正在讀取上方存取序列數據...</p>
+        <h3>💡 數據連動測驗與分步診斷</h3>
+        <p id="quiz-question-text" style="font-size:1.05rem;">正在讀取上方頁面序列...</p>
         
         <div style="display: flex; gap: 10px; margin-top: 15px; align-items: center; flex-wrap: wrap;">
-            <label><strong>請預測會發生幾次 Page Faults (缺失)：</strong></label>
-            <input type="number" id="quiz-user-input" placeholder="例: 9" style="padding: 9px; border-radius: 6px; border: 1px solid var(--border); width: 120px;">
-            <button class="btn btn-primary" onclick="evaluateUserAnswer()">送出答案與診斷思路</button>
+            <label><strong>請輸入總【Page Fault 缺頁次數】：</strong></label>
+            <input type="number" id="quiz-user-input" placeholder="例: 9" style="padding: 9px; border-radius: 6px; border: 1px solid var(--border); width: 130px;">
+            <button class="btn btn-primary" onclick="evaluateUserAnswer()">送出答案</button>
         </div>
 
         <div id="quiz-feedback-box" class="quiz-feedback"></div>
@@ -178,238 +137,194 @@
 </div>
 
 <script>
-    let currentStepsLog = []; // 每一步的歷史記錄 [{page, frames:[], isFault, victim: null/pageNum, reason: ''}]
-    let fullPages = [];
+    let stepsHistory = [];
     let currentStepIdx = 0;
     let timer = null;
 
-    window.onload = function() {
-        onDataChange();
-    };
-
-    function onDataChange() {
-        updateQuizPrompt();
-        document.getElementById('quiz-feedback-box').style.display = 'none';
-    }
+    window.onload = function() { onConfigChange(); };
 
     function loadPreset(type) {
-        if (type === 1) {
-            document.getElementById('ref-str').value = "7, 0, 1, 2, 0, 3, 0, 4, 2, 3";
-            document.getElementById('frames').value = 3;
-        } else if (type === 2) {
-            // FIFO 產生 9 次 Fault，LRU 產生 10 次 Fault 的經典範例序列
-            document.getElementById('ref-str').value = "1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5";
-            document.getElementById('frames').value = 3;
+        if (type === 1) { // Belady Anomaly
+            document.getElementById('algo').value = 'FIFO';
+            document.getElementById('frame-count').value = 3;
+            document.getElementById('ref-string').value = '1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5';
+        } else if (type === 2) { // LRU vs FIFO
+            document.getElementById('algo').value = 'LRU';
+            document.getElementById('frame-count').value = 3;
+            document.getElementById('ref-string').value = '7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2';
         }
-        onDataChange();
+        onConfigChange();
     }
 
-    function updateQuizPrompt() {
+    function parseRefString() {
+        let str = document.getElementById('ref-string').value;
+        return str.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+    }
+
+    function onConfigChange() {
         const algo = document.getElementById('algo').value;
-        const frameCnt = document.getElementById('frames').value;
-        const refStr = document.getElementById('ref-str').value;
-        
+        const frames = parseInt(document.getElementById('frame-count').value) || 3;
+        const pages = parseRefString();
+
+        document.getElementById('quiz-feedback-box').style.display = 'none';
         document.getElementById('quiz-question-text').innerHTML = 
-            `根據目前設定：<strong>Reference String = [ ${refStr} ]</strong>、<strong>Frame 數量 = ${frameCnt}</strong><br>` +
-            `若採用 <strong>${algo}</strong> 置換演算法，請問總共會發生 <strong>幾次 Page Faults (缺失)</strong>？`;
+            `當採用 <strong>${algo} 置換演算法</strong>、記憶體有 <strong>${frames} 個 Page Frames</strong>、頁面參考序列為 <strong>[ ${pages.join(', ')} ]</strong> 時：<br>` +
+            `請問一共會產生幾次 <strong>Page Fault (缺頁)</strong>？`;
     }
 
     function initSimulation() {
         const algo = document.getElementById('algo').value;
-        const frameCnt = parseInt(document.getElementById('frames').value);
-        const rawStr = document.getElementById('ref-str').value;
-        fullPages = rawStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+        const frameNum = parseInt(document.getElementById('frame-count').value) || 3;
+        const pages = parseRefString();
 
-        if (fullPages.length === 0 || frameCnt <= 0) {
-            alert("請輸入有效的 Reference String 與 Frame 數量！");
-            return;
-        }
-
-        currentStepsLog = runReplacement(algo, fullPages, frameCnt);
-        
-        // 更新統計數據
-        let totalFaults = currentStepsLog.filter(s => s.isFault).length;
-        let totalHits = fullPages.length - totalFaults;
-        
-        document.getElementById('stat-total').innerText = fullPages.length;
-        document.getElementById('stat-faults').innerText = totalFaults;
-        document.getElementById('stat-hits').innerText = totalHits;
-        document.getElementById('stat-rate').innerText = ((totalFaults / fullPages.length) * 100).toFixed(1) + '%';
+        stepsHistory = generatePageSteps(algo, frameNum, pages);
+        currentStepIdx = stepsHistory.length - 1; // 預設直接看最後全貌
 
         document.getElementById('output-section').style.display = 'block';
-        document.getElementById('comparison-box').style.display = 'none';
-
+        updateOSBadge(algo, frameNum, pages, stepsHistory);
         resetPlay();
     }
 
-    // 核心頁面置換演算法
-    function runReplacement(algo, pages, frameCnt) {
-        let frames = new Array(frameCnt).fill(null);
-        let log = [];
-
-        if (algo === 'FIFO') {
-            let fifoQueue = []; // 紀錄進入順序
-            pages.forEach((p, idx) => {
-                let isHit = frames.includes(p);
-                if (isHit) {
-                    log.push({
-                        page: p, frames: [...frames], isFault: false, victim: null,
-                        reason: `✅ 存取 Page ${p}：此頁面已在 Frame 中，發生 <strong>Page Hit (命中)</strong>！`
-                    });
-                } else {
-                    let victim = null;
-                    let reason = '';
-                    if (frames.includes(null)) {
-                        let emptyIdx = frames.indexOf(null);
-                        frames[emptyIdx] = p;
-                        reason = `❌ 存取 Page ${p}：Frame 未滿，將 Page ${p} 放入空位 (冷啟動 Fault)。`;
-                    } else {
-                        victim = fifoQueue.shift();
-                        let replaceIdx = frames.indexOf(victim);
-                        frames[replaceIdx] = p;
-                        reason = `❌ 存取 Page ${p}：Frame 已滿，依 <strong>FIFO 原理</strong> 淘汰最早進入記憶體的 Page ${victim}。`;
-                    }
-                    fifoQueue.push(p);
-                    log.push({ page: p, frames: [...frames], isFault: true, victim: victim, reason: reason });
-                }
-            });
-        } 
-        else if (algo === 'LRU') {
-            let lastUsedTime = {}; // 紀錄每頁最後存取時間點
-            pages.forEach((p, time) => {
-                let isHit = frames.includes(p);
-                if (isHit) {
-                    lastUsedTime[p] = time;
-                    log.push({
-                        page: p, frames: [...frames], isFault: false, victim: null,
-                        reason: `✅ 存取 Page ${p}：此頁面已在 Frame 中，發生 <strong>Page Hit (命中)</strong>！(更新最後使用時間)`
-                    });
-                } else {
-                    let victim = null;
-                    let reason = '';
-                    if (frames.includes(null)) {
-                        let emptyIdx = frames.indexOf(null);
-                        frames[emptyIdx] = p;
-                        reason = `❌ 存取 Page ${p}：Frame 未滿，將 Page ${p} 放入空位 (冷啟動 Fault)。`;
-                    } else {
-                        // 尋找最近最少使用的頁面
-                        let minTime = Infinity;
-                        frames.forEach(f => {
-                            if (lastUsedTime[f] < minTime) {
-                                minTime = lastUsedTime[f];
-                                victim = f;
-                            }
-                        });
-                        let replaceIdx = frames.indexOf(victim);
-                        frames[replaceIdx] = p;
-                        reason = `❌ 存取 Page ${p}：Frame 已滿，依 <strong>LRU 原理</strong> 淘汰最久未讀取的 Page ${victim} (上一次讀取是在 Step ${minTime+1})。`;
-                    }
-                    lastUsedTime[p] = time;
-                    log.push({ page: p, frames: [...frames], isFault: true, victim: victim, reason: reason });
-                }
-            });
-        }
-
-        return log;
-    }
-
-    // 渲染動態表格與置換原因
-    function renderStep() {
-        if (currentStepsLog.length === 0) return;
-
-        const frameCnt = parseInt(document.getElementById('frames').value);
-        const table = document.getElementById('result-table');
-        table.innerHTML = '';
-
-        document.getElementById('current-step-text').innerText = `${currentStepIdx} / ${currentStepsLog.length}`;
-        
-        let currentStepData = currentStepIdx > 0 ? currentStepsLog[currentStepIdx - 1] : null;
-        document.getElementById('reason-box').innerHTML = currentStepData ? currentStepData.reason : '💡 點擊播放或下一步，開始逐步展示頁面置換過程。';
-
-        // 建立標題列 (Page Reference String)
-        let trRef = document.createElement('tr');
-        trRef.innerHTML = '<th>Reference</th>' + fullPages.map((p, i) => {
-            let style = (i === currentStepIdx - 1) ? 'style="background:#3b82f6; color:white; font-weight:bold;"' : '';
-            return `<th ${style}>${p}</th>`;
-        }).join('');
-        table.appendChild(trRef);
-
-        // 建立 Frame 數據列
-        for (let f = 0; f < frameCnt; f++) {
-            let trFrame = document.createElement('tr');
-            let cells = `<td><strong>Frame ${f + 1}</strong></td>`;
-            
-            for (let i = 0; i < fullPages.length; i++) {
-                if (i < currentStepIdx) {
-                    let stepInfo = currentStepsLog[i];
-                    let val = stepInfo.frames[f] !== null ? stepInfo.frames[f] : '-';
-                    let isVictimCell = (stepInfo.victim !== null && currentStepsLog[i-1] && currentStepsLog[i-1].frames[f] === stepInfo.victim && i === currentStepIdx - 1);
-                    let cellClass = isVictimCell ? 'cell-victim' : '';
-                    cells += `<td class="${cellClass}">${val}</td>`;
-                } else {
-                    cells += `<td></td>`; // 尚未播放到的步驟留空
-                }
+    function updateOSBadge(algo, frames, pages, steps) {
+        const badgeBox = document.getElementById('os-scenario-badge');
+        let refStr = pages.join(',');
+        if (algo === 'FIFO' && refStr === '1,2,3,4,1,2,5,1,2,3,4,5') {
+            if (frames === 3) {
+                badgeBox.innerHTML = `<div class="os-badge badge-warning">⚠️ 經典 OS 特性：<strong>Belady's Anomaly (Belady 異常)</strong> 展示中！嘗試將 Frame 數量改為 4 看看缺頁會不會變多！</div>`;
+            } else if (frames === 4) {
+                badgeBox.innerHTML = `<div class="os-badge badge-warning">🚨 警示：<strong>觸發 Belady 異常！</strong>Frame 增加到 4 個時，Page Fault 次數反而從 9 次增加到了 10 次！</div>`;
             }
-            trFrame.innerHTML = cells;
-            table.appendChild(trFrame);
-        }
-
-        // 建立 Hit/Fault 狀態列
-        let trStatus = document.createElement('tr');
-        let statusCells = '<td><strong>Status</strong></td>';
-        for (let i = 0; i < fullPages.length; i++) {
-            if (i < currentStepIdx) {
-                let stepInfo = currentStepsLog[i];
-                if (stepInfo.isFault) statusCells += `<td><span class="badge-fault">Fault</span></td>`;
-                else statusCells += `<td><span class="badge-hit">Hit</span></td>`;
-            } else {
-                statusCells += `<td></td>`;
-            }
-        }
-        trStatus.innerHTML = statusCells;
-        table.appendChild(trStatus);
-    }
-
-    // 動畫播放控制
-    function togglePlay() {
-        if (timer) {
-            clearInterval(timer); timer = null;
-            document.getElementById('btn-play').innerText = '▶️ 自動播放';
+        } else if (algo === 'LRU') {
+            badgeBox.innerHTML = `<div class="os-badge badge-success">✨ OS 記憶體管理：<strong>LRU (最近最少使用)</strong> 會淘汰最長時間未被存取的頁面。</div>`;
+        } else if (algo === 'OPT') {
+            badgeBox.innerHTML = `<div class="os-badge badge-success">✨ 理論極限：<strong>OPT (Optimal Page Replacement)</strong> 需預知未來的請求，作為理論上的最低 Page Fault 下界。</div>`;
         } else {
+            badgeBox.innerHTML = '';
+        }
+    }
+
+    function generatePageSteps(algo, frameNum, pages) {
+        let history = [];
+        let frames = [];
+        let faultCount = 0;
+        let hitCount = 0;
+        let fifoQueue = [];
+        let lruHistory = [];
+
+        pages.forEach((page, idx) => {
+            let isHit = frames.includes(page);
+            if (isHit) {
+                hitCount++;
+                if (algo === 'LRU') {
+                    lruHistory = lruHistory.filter(p => p !== page);
+                    lruHistory.push(page);
+                }
+            } else {
+                faultCount++;
+                if (frames.length < frameNum) {
+                    frames.push(page);
+                    fifoQueue.push(page);
+                    lruHistory.push(page);
+                } else {
+                    let victim = -1;
+                    if (algo === 'FIFO') {
+                        victim = fifoQueue.shift();
+                        fifoQueue.push(page);
+                    } else if (algo === 'LRU') {
+                        victim = lruHistory.shift();
+                        lruHistory.push(page);
+                    } else if (algo === 'OPT') {
+                        let future = pages.slice(idx + 1);
+                        let maxDist = -1;
+                        let victimPage = frames[0];
+                        frames.forEach(f => {
+                            let nextUse = future.indexOf(f);
+                            if (nextUse === -1) { maxDist = Infinity; victimPage = f; }
+                            else if (nextUse > maxDist) { maxDist = nextUse; victimPage = f; }
+                        });
+                        victim = victimPage;
+                    }
+                    let replaceIdx = frames.indexOf(victim);
+                    frames[replaceIdx] = page;
+                }
+            }
+
+            history.push({
+                pageRequested: page,
+                framesSnap: [...frames],
+                isHit: isHit,
+                faultCount: faultCount,
+                hitCount: hitCount
+            });
+        });
+        return history;
+    }
+
+    function renderStep() {
+        if (stepsHistory.length === 0) return;
+        const frameNum = parseInt(document.getElementById('frame-count').value) || 3;
+        const pages = parseRefString();
+
+        let visibleSteps = stepsHistory.slice(0, currentStepIdx + 1);
+        let lastStep = visibleSteps[visibleSteps.length - 1];
+
+        document.getElementById('current-step-text').innerText = `${currentStepIdx + 1} / ${stepsHistory.length}`;
+        document.getElementById('fault-count').innerText = lastStep.faultCount;
+        document.getElementById('hit-count').innerText = lastStep.hitCount;
+        let rate = ((lastStep.faultCount / visibleSteps.length) * 100).toFixed(1);
+        document.getElementById('fault-rate').innerText = `${rate}%`;
+
+        // 繪製矩陣表格
+        const table = document.getElementById('page-matrix-table');
+        let html = '<thead><tr><th>請求頁面 (Page)</th>';
+        pages.forEach((p, i) => {
+            html += `<th style="${i === currentStepIdx ? 'background:#bfdbfe;' : ''}">${p}</th>`;
+        });
+        html += '</tr></thead><tbody>';
+
+        for (let f = 0; f < frameNum; f++) {
+            html += `<tr><td>Frame ${f + 1}</td>`;
+            pages.forEach((p, i) => {
+                if (i <= currentStepIdx) {
+                    let snap = stepsHistory[i].framesSnap;
+                    let val = snap[f] !== undefined ? snap[f] : '-';
+                    html += `<td>${val}</td>`;
+                } else {
+                    html += `<td style="color:#cbd5e1;">-</td>`;
+                }
+            });
+            html += '</tr>';
+        }
+
+        // 狀態列 Hit/Fault
+        html += '<tr><td><strong>狀態 (Hit/Fault)</strong></td>';
+        pages.forEach((p, i) => {
+            if (i <= currentStepIdx) {
+                let hit = stepsHistory[i].isHit;
+                html += `<td class="${hit ? 'hit-cell' : 'fault-cell'}">${hit ? 'HIT' : 'FAULT'}</td>`;
+            } else {
+                html += `<td style="color:#cbd5e1;">-</td>`;
+            }
+        });
+        html += '</tr></tbody>';
+
+        table.innerHTML = html;
+    }
+
+    function togglePlay() {
+        if (timer) { clearInterval(timer); timer = null; document.getElementById('btn-play').innerText = '▶️ 自動播放'; }
+        else {
             document.getElementById('btn-play').innerText = '⏸️ 暫停';
             timer = setInterval(() => {
-                if (currentStepIdx < currentStepsLog.length) { currentStepIdx++; renderStep(); }
+                if (currentStepIdx < stepsHistory.length - 1) { currentStepIdx++; renderStep(); }
                 else { clearInterval(timer); timer = null; document.getElementById('btn-play').innerText = '▶️ 自動播放'; }
-            }, 1000);
+            }, 800);
         }
     }
-    function stepNext() { if (currentStepIdx < currentStepsLog.length) { currentStepIdx++; renderStep(); } }
+    function stepNext() { if (currentStepIdx < stepsHistory.length - 1) { currentStepIdx++; renderStep(); } }
     function stepPrev() { if (currentStepIdx > 0) { currentStepIdx--; renderStep(); } }
     function resetPlay() { if (timer) clearInterval(timer); timer = null; currentStepIdx = 0; document.getElementById('btn-play').innerText = '▶️ 自動播放'; renderStep(); }
 
-    // 比較 FIFO 與 LRU 差異
-    function compareAllAlgorithms() {
-        const frameCnt = parseInt(document.getElementById('frames').value);
-        const rawStr = document.getElementById('ref-str').value;
-        let pages = rawStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
-
-        let fifoLog = runReplacement('FIFO', pages, frameCnt);
-        let lruLog = runReplacement('LRU', pages, frameCnt);
-
-        let fifoFaults = fifoLog.filter(s => s.isFault).length;
-        let lruFaults = lruLog.filter(s => s.isFault).length;
-
-        const tbody = document.getElementById('comp-tbody');
-        tbody.innerHTML = `
-            <tr><td><strong>FIFO (先進先出)</strong></td><td style="color:red; font-weight:bold;">${fifoFaults}</td><td>${pages.length - fifoFaults}</td><td>${((fifoFaults/pages.length)*100).toFixed(1)}%</td></tr>
-            <tr><td><strong>LRU (最近最少使用)</strong></td><td style="color:red; font-weight:bold;">${lruFaults}</td><td>${pages.length - lruFaults}</td><td>${((lruFaults/pages.length)*100).toFixed(1)}%</td></tr>
-        `;
-
-        document.getElementById('output-section').style.display = 'block';
-        document.getElementById('comparison-box').style.display = 'block';
-    }
-
-    // 智能測驗評分與思路診斷
     function evaluateUserAnswer() {
         const userVal = parseInt(document.getElementById('quiz-user-input').value);
         const feedback = document.getElementById('quiz-feedback-box');
@@ -417,40 +332,44 @@
 
         if (isNaN(userVal)) {
             feedback.className = 'quiz-feedback quiz-wrong';
-            feedback.innerHTML = '⚠️ 請先在輸入框中填寫你預測的 Page Faults 數字！';
+            feedback.innerHTML = '⚠️ 請先在輸入框中填寫你算出的 Page Fault 次數！';
             return;
         }
 
         const algo = document.getElementById('algo').value;
-        const frameCnt = parseInt(document.getElementById('frames').value);
-        const rawStr = document.getElementById('ref-str').value;
-        let pages = rawStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+        const frameNum = parseInt(document.getElementById('frame-count').value) || 3;
+        const pages = parseRefString();
 
-        let log = runReplacement(algo, pages, frameCnt);
-        let correctFaults = log.filter(s => s.isFault).length;
-        let correctHits = pages.length - correctFaults;
+        let history = generatePageSteps(algo, frameNum, pages);
+        let correctVal = history[history.length - 1].faultCount;
 
-        if (userVal === correctFaults) {
+        if (userVal === correctVal) {
             feedback.className = 'quiz-feedback quiz-correct';
-            feedback.innerHTML = `🎉 <strong>恭喜你！完全答對了！</strong><br>` +
-                `<strong>詳細計算與驗證：</strong><br>` +
-                `在 ${pages.length} 次存取中，共發生 <strong>${correctFaults} 次 Page Faults</strong> 與 <strong>${correctHits} 次 Page Hits</strong>。<br>` +
-                `你對 ${algo} 演算法在記憶體 Frame 中的淘汰邏輯掌握得非常出色！`;
+            feedback.innerHTML = `🎉 <strong>完全答對！置換觀念非常清楚！</strong><br>` +
+                `<button class="btn btn-primary" style="margin-top:10px;" onclick="toggleSolutionDisplay()">💡 查看詳細解題思路與推導過程</button>` +
+                `<div id="solution-box" class="solution-box">` +
+                `<strong>推導過程：</strong><br>` +
+                `對於序列 [ ${pages.join(', ')} ] 採用 ${algo} (Frame=${frameNum})：<br>` +
+                `總請求數：${pages.length} 次，產生 <strong>Page Fault: ${correctVal} 次</strong>，Page Hit: ${pages.length - correctVal} 次。` +
+                `</div>`;
         } else {
             feedback.className = 'quiz-feedback quiz-wrong';
-            
-            let diagnosticMsg = '';
-            if (userVal === correctHits) {
-                diagnosticMsg = `💡 <strong>思路診斷：</strong> 你填寫的數字 (${userVal}) 正好是<strong>【Page Hits (命中次數)】</strong>！題目問的是 Page Faults (缺失次數) 喔！`;
-            } else {
-                diagnosticMsg = `💡 <strong>思路診斷與常犯錯誤提醒：</strong><br>` +
-                    `1. <strong>冷啟動 Fault 漏算：</strong> 剛開始 Frame 還是空的，存取前幾頁時發生的 Page Fault 也必須計算進去。<br>` +
-                    `2. <strong>${algo} 淘汰順序混淆：</strong> ${algo === 'FIFO' ? 'FIFO 永遠淘汰【最早進入】的頁面。' : 'LRU 永遠淘汰【最近最少存取 (時間最久前)】的頁面。'}<br>` +
-                    `3. 再次存取已在 Frame 內的頁面時屬於 Hit，不會增加 Fault 數。`;
-            }
-
-            feedback.innerHTML = `❌ <strong>預測不正確 (你的答案：${userVal})</strong>，正確答案應為 <strong>${correctFaults} 次 Page Faults</strong>。<br><br>${diagnosticMsg}`;
+            feedback.innerHTML = 
+                `❌ <strong>計算答案不正確！</strong>（系統暫不透露正解數字）<br>` +
+                `請檢查：在第一個請求到達時 Memory 是否為空？當 Frame 填滿後，你淘汰的是否為符合 ${algo} 規則的頁面？<br>` +
+                `<button class="btn btn-primary" style="margin-top:10px;" onclick="toggleSolutionDisplay()">💡 直接觀看解題思路與推導過程</button>` +
+                `<div id="solution-box" class="solution-box">` +
+                `<strong>完整解題思路：</strong><br>` +
+                `1. <strong>${algo} 置換原則</strong>：` + 
+                (algo === 'FIFO' ? '優先淘汰最早進入 Memory 的頁面。' : (algo === 'LRU' ? '優先淘汰最近最久沒被存取的頁面。' : '優先淘汰未來最久不會被用到的頁面。')) + `<br>` +
+                `2. 正確的總 Page Fault 次數為：<strong>${correctVal}</strong> 次。` +
+                `</div>`;
         }
+    }
+
+    function toggleSolutionDisplay() {
+        const box = document.getElementById('solution-box');
+        if (box) box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
     }
 </script>
 </body>
