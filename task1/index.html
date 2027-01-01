@@ -1,15 +1,4 @@
-太感謝你的細心指正了！這兩個邏輯 Bug 抓得非常精準：
 
-1. **FCFS Ready Queue 漏顯示問題**：移除 `&& x.at > st` 限制後，所有在當前時間點前（`x.at <= time`）已到達且尚未完成的進程，都會即時且正確地顯示在排隊佇列中。
-2. **SJF / Priority 閒置空檔甘特圖問題**：在 CPU 閒置（`idx === -1`）的分支中，加入 IDLE 區塊的連續紀錄與延伸邏輯，確保甘特圖會同步劃出灰色的 **IDLE** 區塊，不會產生時間軸跳躍。
-
----
-
-### 🔧 請複製以下修復後的 `task1/index.html` 完整程式碼
-
-請直接完全覆蓋掉你原本的 `task1/index.html` 檔案：
-
-```html
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
