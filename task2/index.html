@@ -169,7 +169,7 @@
     let sharedCounter = 0;
     let t1Reg = null;
     let t2Reg = null;
-    let mutexOwner = null; // null, 1, or 2
+    let mutexOwner = null;
 
     window.onload = function() { resetSimulation(); };
 
@@ -187,7 +187,6 @@
         const badge = document.getElementById('os-scenario-badge');
         const isMutex = (mode === 'MUTEX');
 
-        // 🌟 核心修復：在無鎖模式下自動停用並反灰 Lock / Unlock 按鈕
         const lockBtnIds = ['btn-t1-lock', 'btn-t1-unlock', 'btn-t2-lock', 'btn-t2-unlock'];
         lockBtnIds.forEach(id => {
             const btn = document.getElementById(id);
@@ -220,13 +219,11 @@
     function executeInstruction(tNum, action) {
         const mode = document.getElementById('sync-mode').value;
 
-        // 🌟 防呆：無鎖模式下點擊 Lock/Unlock 提示
         if (mode === 'NONE' && (action === 'LOCK' || action === 'UNLOCK')) {
             logMessage(`ℹ️ [提示] 當前為無鎖模式，無需申請或釋放 Mutex 鎖即可直接執行指令！`);
             return;
         }
 
-        // Mutex 檢查
         if (mode === 'MUTEX') {
             if (action === 'LOCK') {
                 if (mutexOwner === null) {
@@ -255,7 +252,6 @@
                 return;
             }
 
-            // 執行微指令 (LOAD, ADD, STORE) 前確認是否有鎖
             if (mutexOwner !== tNum) {
                 alert(`⛔ 臨界區保護拒絕！Thread ${tNum} 未取得 Mutex 鎖，禁止存取共享變數！`);
                 logMessage(`⛔ [警告] Thread ${tNum} 未持鎖試圖執行 ${action}，被系統拒絕！`);
@@ -263,7 +259,6 @@
             }
         }
 
-        // 執行指令邏輯
         if (tNum === 1) {
             if (action === 'LOAD') {
                 t1Reg = sharedCounter;
@@ -299,7 +294,6 @@
         }
     }
 
-    // ⚡ 測試案例 1：重現 Lost Update (結果 = 1)
     function runPresetLostUpdate() {
         document.getElementById('sync-mode').value = 'NONE';
         resetSimulation();
@@ -315,7 +309,6 @@
         }, 100);
     }
 
-    // ⚡ 測試案例 2：驗證 Mutex 互斥保護 (結果 = 2)
     function runPresetMutexCorrect() {
         document.getElementById('sync-mode').value = 'MUTEX';
         resetSimulation();
