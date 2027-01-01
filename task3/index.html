@@ -38,13 +38,15 @@
 
         .controls-bar { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0; background: #e2e8f0; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
         
-        /* 頁面置換矩陣表格 */
         .page-table-wrapper { overflow-x: auto; margin-top: 15px; }
         table.page-table { border-collapse: collapse; width: 100%; min-width: 600px; text-align: center; background: white; }
         table.page-table th, table.page-table td { border: 1px solid var(--border); padding: 8px; font-weight: bold; }
         table.page-table th { background: #e2e8f0; }
         .hit-cell { background: #dcfce7; color: #15803d; }
         .fault-cell { background: #fee2e2; color: #b91c1c; }
+
+        /* 教學置換原因提示卡片 */
+        .reason-card { background: #ffffff; border: 2px dashed var(--primary); border-radius: 10px; padding: 14px 18px; margin-top: 18px; line-height: 1.6; }
 
         .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-top: 30px; }
         .quiz-feedback { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; line-height: 1.6; }
@@ -115,6 +117,12 @@
             <div><strong>缺頁率 (Fault Rate)：</strong> <strong id="fault-rate" style="color:var(--primary); font-size:1.5rem;">0%</strong></div>
         </div>
 
+        <!-- 🌟 教學置換原因說明面板 -->
+        <div class="reason-card">
+            <strong>💡 本步驟 OS 置換機制解析 (Replacement Reason)：</strong>
+            <div id="step-reason-box" style="margin-top: 5px; font-size: 0.98rem; color: #1e293b;">-</div>
+        </div>
+
         <!-- 頁面表格 -->
         <div class="page-table-wrapper">
             <table class="page-table" id="page-matrix-table"></table>
@@ -144,11 +152,11 @@
     window.onload = function() { onConfigChange(); };
 
     function loadPreset(type) {
-        if (type === 1) { // Belady Anomaly
+        if (type === 1) {
             document.getElementById('algo').value = 'FIFO';
             document.getElementById('frame-count').value = 3;
             document.getElementById('ref-string').value = '1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5';
-        } else if (type === 2) { // LRU vs FIFO
+        } else if (type === 2) {
             document.getElementById('algo').value = 'LRU';
             document.getElementById('frame-count').value = 3;
             document.getElementById('ref-string').value = '7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2';
@@ -157,36 +165,56 @@
     }
 
     function parseRefString() {
-        let str = document.getElementById('ref-string').value;
-        return str.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+        const str = document.getElementById('ref-string').value.trim();
+        if (!str) return null;
+        const parts = str.split(',').map(s => s.trim());
+        if (parts.some(s => !/^\d+$/.test(s))) {
+            return null;
+        }
+        return parts.map(Number);
     }
 
     function onConfigChange() {
+        if (timer) { clearInterval(timer); timer = null; }
+        // 🌟 修復問題四：同步重置按鈕文字為「▶️ 自動播放」
+        const playBtn = document.getElementById('btn-play');
+        if (playBtn) playBtn.innerText = '▶️ 自動播放';
+
+        stepsHistory = [];
+        document.getElementById('output-section').style.display = 'none';
+        document.getElementById('quiz-feedback-box').style.display = 'none';
+
         const algo = document.getElementById('algo').value;
-        const frames = parseInt(document.getElementById('frame-count').value) || 3;
+        const frameNum = Number(document.getElementById('frame-count').value);
         const pages = parseRefString();
 
-        document.getElementById('quiz-feedback-box').style.display = 'none';
-        
-        // 🌟 修復 2：防呆空白序列檢查
-        if (pages.length === 0) {
-            document.getElementById('quiz-question-text').innerHTML = `<span style="color:red; font-weight:bold;">⚠️ 請在上方輸入有效的頁面參考序列（例: 1, 2, 3, 4）！</span>`;
+        if (pages === null) {
+            document.getElementById('quiz-question-text').innerHTML = `<span style="color:red; font-weight:bold;">⚠️ 請在上方輸入有效的頁面參考序列（例: 1, 2, 3, 4，僅能包含非負整數與逗號）！</span>`;
+            return;
+        }
+
+        if (!Number.isInteger(frameNum) || frameNum < 1 || frameNum > 6) {
+            document.getElementById('quiz-question-text').innerHTML = `<span style="color:red; font-weight:bold;">⚠️ 頁面框數量 (Page Frames) 必須介於 1 到 6 之整數！</span>`;
             return;
         }
 
         document.getElementById('quiz-question-text').innerHTML = 
-            `當採用 <strong>${algo} 置換演算法</strong>、記憶體有 <strong>${frames} 個 Page Frames</strong>、頁面參考序列為 <strong>[ ${pages.join(', ')} ]</strong> 時：<br>` +
+            `當採用 <strong>${algo} 置換演算法</strong>、記憶體有 <strong>${frameNum} 個 Page Frames</strong>、頁面參考序列為 <strong>[ ${pages.join(', ')} ]</strong> 時：<br>` +
             `請問一共會產生幾次 <strong>Page Fault (缺頁)</strong>？`;
     }
 
     function initSimulation() {
         const algo = document.getElementById('algo').value;
-        const frameNum = parseInt(document.getElementById('frame-count').value) || 3;
-        const pages = parseRefString();
+        const frameNum = Number(document.getElementById('frame-count').value);
+        
+        if (!Number.isInteger(frameNum) || frameNum < 1 || frameNum > 6) {
+            alert("⚠️ 頁面框數量 (Page Frames) 必須介於 1 到 6 之整數！");
+            return;
+        }
 
-        // 🌟 修復 2：防呆空白序列檢查
-        if (pages.length === 0) {
-            alert("⚠️ 請至少輸入一個有效的頁面數字（例：1, 2, 3）！");
+        const pages = parseRefString();
+        if (pages === null) {
+            alert("⚠️ 頁面參考序列包含非法字元或格式錯誤！請確保皆為非負整數與逗號分割（例如：1, 2, 3, 4）。");
             return;
         }
 
@@ -226,33 +254,39 @@
 
         pages.forEach((page, idx) => {
             let isHit = frames.includes(page);
+            let isFullBefore = (frames.length === frameNum);
+            let reason = '';
+
             if (isHit) {
                 hitCount++;
+                reason = `🟢 <strong>Page Hit (頁面命中)</strong>：請求頁面 <span style="color:var(--success); font-size:1.1rem;">${page}</span> 已在 Page Frame 中，直接存取，無須觸發頁面置換。`;
                 if (algo === 'LRU') {
                     lruHistory = lruHistory.filter(p => p !== page);
                     lruHistory.push(page);
                 }
             } else {
                 faultCount++;
-                if (frames.length < frameNum) {
+                if (!isFullBefore) {
                     frames.push(page);
                     fifoQueue.push(page);
                     lruHistory.push(page);
+                    reason = `🟡 <strong>Page Fault (初始載入)</strong>：請求頁面 <span style="color:var(--danger); font-size:1.1rem;">${page}</span> 不在記憶體中，但因目前 Page Frame 尚有剩餘空間，直接將頁面載入。`;
                 } else {
                     let victim = -1;
                     if (algo === 'FIFO') {
                         victim = fifoQueue.shift();
                         fifoQueue.push(page);
+                        reason = `🔴 <strong>Page Fault (置換觸發)</strong>：記憶體已滿。根據 <strong>FIFO (先進先出)</strong> 規則，淘汰最早進入記憶體的頁面 <strong style="color:var(--danger); font-size:1.1rem;">${victim}</strong>，並將頁面 <strong>${page}</strong> 載入。`;
                     } else if (algo === 'LRU') {
                         victim = lruHistory.shift();
                         lruHistory.push(page);
+                        reason = `🔴 <strong>Page Fault (置換觸發)</strong>：記憶體已滿。根據 <strong>LRU (最近最少使用)</strong> 規則，淘汰最久未被存取的頁面 <strong style="color:var(--danger); font-size:1.1rem;">${victim}</strong>，並將頁面 <strong>${page}</strong> 載入。`;
                     } else if (algo === 'OPT') {
                         let future = pages.slice(idx + 1);
                         let maxDist = -1;
                         let victimPage = frames[0];
                         frames.forEach(f => {
                             let nextUse = future.indexOf(f);
-                            // 🌟 修復 1：加上 maxDist !== Infinity 的條件，當遇到多個未來不再出現的頁面時，保留第一個發生的 (FIFO 平手規則)
                             if (nextUse === -1) {
                                 if (maxDist !== Infinity) {
                                     maxDist = Infinity;
@@ -264,6 +298,11 @@
                             }
                         });
                         victim = victimPage;
+                        if (maxDist === Infinity) {
+                            reason = `🔴 <strong>Page Fault (置換觸發)</strong>：記憶體已滿。根據 <strong>OPT (最佳置換)</strong> 規則，頁面 <strong style="color:var(--danger); font-size:1.1rem;">${victim}</strong> 在未來序列中永遠不會再被使用，故將其淘汰並載入頁面 <strong>${page}</strong>。`;
+                        } else {
+                            reason = `🔴 <strong>Page Fault (置換觸發)</strong>：記憶體已滿。根據 <strong>OPT (最佳置換)</strong> 規則，頁面 <strong style="color:var(--danger); font-size:1.1rem;">${victim}</strong> 需等到未來第 ${maxDist + 1} 步後才會再被使用（最久），故將其淘汰並載入頁面 <strong>${page}</strong>。`;
+                        }
                     }
                     let replaceIdx = frames.indexOf(victim);
                     frames[replaceIdx] = page;
@@ -275,7 +314,8 @@
                 framesSnap: [...frames],
                 isHit: isHit,
                 faultCount: faultCount,
-                hitCount: hitCount
+                hitCount: hitCount,
+                reason: reason
             });
         });
         return history;
@@ -283,8 +323,9 @@
 
     function renderStep() {
         if (stepsHistory.length === 0) return;
-        const frameNum = parseInt(document.getElementById('frame-count').value) || 3;
+        const frameNum = Number(document.getElementById('frame-count').value);
         const pages = parseRefString();
+        if (!pages) return;
 
         let visibleSteps = stepsHistory.slice(0, currentStepIdx + 1);
         let lastStep = visibleSteps[visibleSteps.length - 1];
@@ -295,7 +336,9 @@
         let rate = ((lastStep.faultCount / visibleSteps.length) * 100).toFixed(1);
         document.getElementById('fault-rate').innerText = `${rate}%`;
 
-        // 繪製矩陣表格
+        // 🌟 即時渲染置換原因
+        document.getElementById('step-reason-box').innerHTML = lastStep.reason;
+
         const table = document.getElementById('page-matrix-table');
         let html = '<thead><tr><th>請求頁面 (Page)</th>';
         pages.forEach((p, i) => {
@@ -317,7 +360,6 @@
             html += '</tr>';
         }
 
-        // 狀態列 Hit/Fault
         html += '<tr><td><strong>狀態 (Hit/Fault)</strong></td>';
         pages.forEach((p, i) => {
             if (i <= currentStepIdx) {
@@ -347,14 +389,18 @@
     function resetPlay() { if (timer) clearInterval(timer); timer = null; currentStepIdx = 0; document.getElementById('btn-play').innerText = '▶️ 自動播放'; renderStep(); }
 
     function evaluateUserAnswer() {
+        const frameNum = Number(document.getElementById('frame-count').value);
+        if (!Number.isInteger(frameNum) || frameNum < 1 || frameNum > 6) {
+            alert("⚠️ 頁面框數量 (Page Frames) 必須介於 1 到 6 之整數！");
+            return;
+        }
+
         const pages = parseRefString();
-        
-        // 🌟 修復 2：防呆空白序列檢查
-        if (pages.length === 0) {
+        if (pages === null) {
             const feedback = document.getElementById('quiz-feedback-box');
             feedback.style.display = 'block';
             feedback.className = 'quiz-feedback quiz-wrong';
-            feedback.innerHTML = '⚠️ 請先在上方輸入有效的頁面序列！';
+            feedback.innerHTML = '⚠️ 請先在上方輸入有效的頁面參考序列（僅限非負整數與逗號）！';
             return;
         }
 
@@ -369,8 +415,6 @@
         }
 
         const algo = document.getElementById('algo').value;
-        const frameNum = parseInt(document.getElementById('frame-count').value) || 3;
-
         let history = generatePageSteps(algo, frameNum, pages);
         let correctVal = history[history.length - 1].faultCount;
 
