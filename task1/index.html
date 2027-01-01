@@ -1,3 +1,15 @@
+太感謝你的細心指正了！這兩個邏輯 Bug 抓得非常精準：
+
+1. **FCFS Ready Queue 漏顯示問題**：移除 `&& x.at > st` 限制後，所有在當前時間點前（`x.at <= time`）已到達且尚未完成的進程，都會即時且正確地顯示在排隊佇列中。
+2. **SJF / Priority 閒置空檔甘特圖問題**：在 CPU 閒置（`idx === -1`）的分支中，加入 IDLE 區塊的連續紀錄與延伸邏輯，確保甘特圖會同步劃出灰色的 **IDLE** 區塊，不會產生時間軸跳躍。
+
+---
+
+### 🔧 請複製以下修復後的 `task1/index.html` 完整程式碼
+
+請直接完全覆蓋掉你原本的 `task1/index.html` 檔案：
+
+```html
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -23,7 +35,6 @@
         .btn-back:hover { background: var(--primary); color: white; }
         .section-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
         
-        /* 表格樣式 */
         .process-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; background: white; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
         .process-table th { background: #e2e8f0; color: #334155; padding: 10px; font-size: 0.95rem; text-align: center; }
         .process-table td { padding: 8px; border-top: 1px solid #e2e8f0; text-align: center; }
@@ -38,7 +49,6 @@
         .btn-preset { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
         .btn-preset:hover { background: #cbd5e1; }
         
-        /* 情境標籤 Badges */
         .os-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
         .badge-warning { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
         .badge-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
@@ -63,7 +73,6 @@
         table.comp-table th, table.comp-table td { border: 1px solid var(--border); padding: 10px; }
         table.comp-table th { background: #e2e8f0; }
 
-        /* 測驗診斷區塊 */
         .quiz-card { background: #eff6ff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-top: 30px; }
         .quiz-feedback { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; line-height: 1.6; }
         .quiz-correct { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
@@ -130,7 +139,6 @@
     <div class="section-card" id="output-section" style="display: none;">
         <h3>2. 動態甘特圖與 Ready Queue 模擬</h3>
         
-        <!-- OS 情境評估標籤 -->
         <div id="os-scenario-badge"></div>
 
         <div class="controls-bar">
@@ -283,8 +291,8 @@
     function updateOSBadge(algo, result) {
         const badgeBox = document.getElementById('os-scenario-badge');
         let html = '';
-        if (algo === 'FCFS' && result.procs.length > 1 && result.procs[0].bt >= 8) {
-            html = `<div class="os-badge badge-warning">⚠️ 觸發 OS 情境：<strong>護航效應 (Convoy Effect)</strong>！長進程 ${result.procs[0].id} (Burst=${result.procs[0].bt}) 在前，導致後方短進程等待時間暴增。</div>`;
+        if (algo === 'FCFS' && result.procs.length > 1 && result.procs.bt >= 8) {
+            html = `<div class="os-badge badge-warning">⚠️ 觸發 OS 情境：<strong>護航效應 (Convoy Effect)</strong>！長進程 ${result.procs.id} (Burst=${result.procs.bt}) 在前，導致後方短進程等待時間暴增。</div>`;
         } else if (algo === 'SJF') {
             html = `<div class="os-badge badge-success">✨ OS 排程理論：<strong>SJF 能證明給出最小的平均等待時間 (Optimal Avg Waiting Time)</strong>。</div>`;
         } else if (algo === 'PRIORITY') {
@@ -322,7 +330,8 @@
                 }
                 let st = time;
                 while (time < st + p.bt) {
-                    let qList = procs.filter(x => x.at <= time && x.id !== p.id && x.completionTime === 0 && x.at > st).map(x => `${x.id}(P:${x.priority})`);
+                    // 🌟 修復 1：移除 && x.at > st，讓最早到達正在等待的進程也能正確顯示在 Ready Queue 中
+                    let qList = procs.filter(x => x.at <= time && x.id !== p.id && x.completionTime === 0).map(x => `${x.id}(P:${x.priority})`);
                     timeSteps.push({ time: time, running: p.id, queue: qList });
                     time++;
                 }
@@ -349,6 +358,12 @@
                     done[idx] = true; completed++;
                     blocks.push({ id: p.id, start: st, end: time, priority: p.priority });
                 } else {
+                    // 🌟 修復 2：SJF / Priority 遇到空檔時，正確建立或延伸甘特圖的 IDLE 區塊
+                    if (blocks.length > 0 && blocks[blocks.length - 1].id === 'IDLE') {
+                        blocks[blocks.length - 1].end = time + 1;
+                    } else {
+                        blocks.push({ id: 'IDLE', start: time, end: time + 1 });
+                    }
                     timeSteps.push({ time: time, running: 'IDLE', queue: [] });
                     time++;
                 }
@@ -457,7 +472,6 @@
         document.getElementById('comparison-box').style.display = 'block';
     }
 
-    // 🌟 不直接給答案、支援分步診斷與思路按鈕的測驗邏輯
     function evaluateUserAnswer() {
         const userVal = parseFloat(document.getElementById('quiz-user-input').value);
         const feedback = document.getElementById('quiz-feedback-box');
@@ -485,7 +499,6 @@
         } else {
             feedback.className = 'quiz-feedback quiz-wrong';
             
-            // 答錯時：不顯示正解，引導填寫分步答案
             let stepInputsHtml = correctResult.procs.map(p => 
                 `<span style="margin-right:15px; display:inline-block; margin-top:5px;">` +
                 `<strong>${p.id} 的等待時間：</strong> ` +
@@ -540,3 +553,4 @@
 </script>
 </body>
 </html>
+```
